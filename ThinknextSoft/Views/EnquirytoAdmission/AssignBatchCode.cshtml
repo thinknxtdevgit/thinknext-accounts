@@ -1,0 +1,425 @@
+﻿@model ThinknextSoft.Models.LedgerAdmissionViewModel
+
+@{
+    ViewData["Title"] = "Assign Batch Codes";
+    Layout = "~/Views/Shared/_LayoutCreditDebitFee.cshtml";
+}
+<style>
+
+
+    .readonly-input {
+        background-color: #f8f9fa;
+        pointer-events: none; 
+    }
+
+</style>
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">
+        @TempData["Success"]
+    </div>
+}
+
+<div class="form-section">
+    <form asp-action="Find" method="post" class="row g-2 align-items-end mb-3">
+
+        <div class="col-md-4">
+            <label asp-for="Ledger.IDNo" class="form-label">ID No</label>
+
+            <input asp-for="Ledger.IDNo" class="form-control" />
+
+        </div>
+
+       
+        <div class="col-auto">
+            <button type="submit" class="btn btn-primary">Find</button>
+        </div>
+      
+        <div class="col-md-3">
+            <label>View Students By Batch Code</label>
+            <select id="viewBatchCodeDropdown" class="form-control">
+                <option value="">-- Select Batch Code --</option>
+            </select>
+        </div>
+        <div class="col-md-4 d-flex" style="margin-top:39px;">
+
+            <button type="button" class="btn btn-primary small-dot-btn" style="font-weight:600;" data-bs-toggle="modal" data-bs-target="#AddbatchcodeModal">Add Batch Code</button>
+        </div>
+        <hr />
+      
+
+    </form>
+</div>
+
+<!-- MAIN FORM -->
+<form asp-action="AssignBatchCodes" asp-controller="EnquirytoAdmission" method="post" id="creditForm">
+    <div class="row">
+        <!-- LEFT COLUMN: Admission Details -->
+        <div class="col-md-12">
+            <input type="hidden" asp-for="Ledger.IDNo" />
+            <input type="hidden" asp-for="Ledger.Session" />
+
+            
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <label asp-for="Admission.StudentName"></label>
+                    <input asp-for="Admission.StudentName" class="form-control" />
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="Admission.CollegeName"></label>
+                    <input asp-for="Admission.CollegeName" class="form-control" />
+                </div>
+            </div>
+
+            <input type="hidden" asp-for="Admission.Session" />
+            <input type="hidden" asp-for="Admission.TrainingBatch" />
+
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <label asp-for="Admission.FatherName"></label>
+                    <input asp-for="Admission.FatherName" class="form-control" />
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="Admission.StudentMobileNo"></label>
+                    <input asp-for="Admission.StudentMobileNo" class="form-control" />
+                </div>
+            </div>
+
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <label asp-for="Admission.Gender"></label>
+                    <input asp-for="Admission.Gender" class="form-control" />
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="Admission.Course"></label>
+                    <input asp-for="Admission.Course" class="form-control" />
+                </div>
+            </div>
+
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <label asp-for="Admission.CorrespondanceAddress"></label>
+                    <input asp-for="Admission.CorrespondanceAddress" class="form-control" />
+                </div>
+                <div class="col-md-3">
+                    <label asp-for="Ledger.Semester"></label>
+                    <input asp-for="Ledger.Semester" class="form-control" />
+                </div>
+                <div class="col-md-3">
+                    <label asp-for="Admission.TrainingMode"></label>
+                    <input asp-for="Admission.TrainingMode" class="form-control" />
+                </div>
+                <div class="col-md-3 mt-2">
+                    <label>Batch Code:</label>
+                    <select id="batchCodeSelect"
+                            asp-items="ViewBag.BatchCode"
+                            class="form-control"
+                            multiple>
+                    </select>
+                </div>
+
+                <div class="col-md-6 mt-2">
+                    <label>Selected Batch Codes:</label>
+                    <input type="text"
+                           id="selectedBatchCodes"
+                           name="Admission.BatchCode"
+                           class="form-control"
+                           readonly />
+                </div>
+
+                <div class="col-md-3" style="margin-top:38px;">
+                    <button type="submit" class="btn btn-primary px-5" id="generatePdf">Save</button>
+
+
+                </div>
+            </div>
+
+            <input type="hidden"
+                   id="savedBatchCodes"
+                   value="@Model.Admission.BatchCode" />
+
+            <input type="hidden" asp-for="Ledger.IDNo" />
+
+        </div>
+
+
+    </div>
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Installment</th>
+                <th>Installment Paid (Expected)</th>
+                <th>Next Date Installment</th>
+                <th>Paid Amount (Received)</th>
+                <th>Remaining Amount</th>
+            </tr>
+        </thead>
+        <tbody>
+            @for (int i = 0; i < Model.Installments.Count; i++)
+            {
+                <tr>
+                    <td>
+                        <input type="text"
+                               name="Installments[@i].InstallmentName"
+                               class="form-control readonly-input"
+                               value="@Model.Installments[i].InstallmentName"
+                               readonly />
+                    </td>
+                    <td>
+                        <input type="number"
+                               name="Installments[@i].InstallmentPaid"
+                               class="form-control readonly-input"
+                               value="@Model.Installments[i].InstallmentPaid"
+                               readonly />
+                    </td>
+                    <td>
+                        <input type="date"
+                               name="Installments[@i].NextDateInstallment"
+                               class="form-control readonly-input"
+                               value="@(DateTime.TryParse(Model.Installments[i].NextDateInstallment, out DateTime nd) ? nd.ToString("yyyy-MM-dd") : "")"
+                               readonly />
+                    </td>
+                    <td>
+                        <input type="number"
+                               name="Installments[@i].PaidAmount"
+                               class="form-control readonly-input"
+                               value="@Model.Installments[i].PaidAmount"
+                               readonly />
+                    </td>
+                    <td>
+                        <input type="number"
+                               name="Installments[@i].RemainingAmountInstallment"
+                               class="form-control readonly-input"
+                               value="@Model.Installments[i].RemainingAmountInstallment"
+                               readonly />
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <hr />
+  
+    <h5>Students Allotted in Selected Batch</h5>
+
+    <table class="table table-bordered" id="studentsTable">
+        <thead>
+            <tr>
+                <th>ID No</th>
+                <th>Student Name</th>
+                <th>Mobile</th>
+                <th>Course</th>
+                <th>Batch Code</th>
+            </tr>
+        </thead>
+        <tbody></tbody>
+    </table>
+
+
+</form>
+
+<div class="modal fade" id="AddbatchcodeModal" tabindex="-1" aria-labelledby="AddbatchcodeModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <form id="idAddbatchcode">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Add New Batch Code</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="text" class="form-control" id="newAddbatchcode" placeholder="Enter Batch Code" required />
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary">Save</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+
+
+@section Scripts {
+
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- jQuery (required) -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+    <!-- Bootstrap (required) -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Bootstrap Multiselect -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-multiselect@1.1.2/dist/css/bootstrap-multiselect.css">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap-multiselect@1.1.2/dist/js/bootstrap-multiselect.min.js"></script>
+    <script>
+        $(document).ready(function () {
+
+            //  Load batch codes in new dropdown
+            $.ajax({
+                url: '/EnquirytoAdmission/GetBatchCodes',
+                type: 'GET',
+                success: function (data) {
+                    $.each(data, function (i, code) {
+                        $('#viewBatchCodeDropdown')
+                            .append(`<option value="${code}">${code}</option>`);
+                    });
+                }
+            });
+
+            //  On batch change → load students
+            $('#viewBatchCodeDropdown').change(function () {
+
+                var batchCode = $(this).val();
+
+                if (batchCode === "") {
+                    $("#studentsTable tbody").html("");
+                    return;
+                }
+
+                $.ajax({
+                    url: '/EnquirytoAdmission/GetStudentsByBatchCode',
+                    type: 'GET',
+                    data: { batchCode: batchCode },
+                    success: function (data) {
+
+                        var rows = "";
+
+                        if (data.length === 0) {
+                            rows = `<tr>
+                                        <td colspan="5" class="text-center">
+                                            No students found
+                                        </td>
+                                    </tr>`;
+                        } else {
+                            $.each(data, function (i, s) {
+                                rows += `<tr>
+                                            <td>${s.idNo}</td>
+                                            <td>${s.studentName}</td>
+                                            <td>${s.studentMobileNo ?? ''}</td>
+                                            <td>${s.course ?? ''}</td>
+                                            <td>${s.batchCode}</td>
+                                         </tr>`;
+                            });
+                        }
+
+                        $("#studentsTable tbody").html(rows);
+                    },
+                    error: function () {
+                        alert("Error loading students");
+                    }
+                });
+            });
+        });
+
+
+
+        $(document).ready(function () {
+
+            $('#batchCodeSelect').multiselect({
+                includeSelectAllOption: true,
+                enableFiltering: true,
+                enableCaseInsensitiveFiltering: true,
+                buttonWidth: '100%',
+                maxHeight: 300,
+                nonSelectedText: 'Select Batch Code',
+                numberDisplayed: 2,
+                onChange: updateSelected,
+                onSelectAll: updateSelected,
+                onDeselectAll: updateSelected
+            });
+
+            //  PRESELECT SAVED BATCH CODES
+            var savedCodes = $("#savedBatchCodes").val();
+
+            if (savedCodes && savedCodes.length > 0) {
+
+                // split by comma and trim spaces
+                var selectedArray = savedCodes
+                    .split(',')
+                    .map(function (item) {
+                        return item.trim();
+                    });
+
+                // select in multiselect
+                $('#batchCodeSelect').multiselect('select', selectedArray);
+
+                // show in textbox
+                $('#selectedBatchCodes').val(selectedArray.join(', '));
+            }
+
+            function updateSelected() {
+                var selected = $('#batchCodeSelect option:selected')
+                    .map(function () {
+                        return $(this).val();
+                    })
+                    .get()
+                    .join(', ');
+
+                $('#selectedBatchCodes').val(selected);
+            }
+        });
+    </script>
+
+   @*  <script>
+        $(document).ready(function () {
+            $('#batchCodeSelect').multiselect({
+                includeSelectAllOption: true,   // "Select All"
+                enableFiltering: true,          // Search box
+                buttonWidth: '100%',
+                maxHeight: 300,
+                nonSelectedText: 'Select Batch Code',
+                numberDisplayed: 2
+            });
+        });
+    </script>
+    <script>
+        $(document).ready(function () {
+
+            $("#batchCodeSelect").on("change", function () {
+
+                var selectedValues = $("#batchCodeSelect option:selected")
+                    .map(function () {
+                        return $(this).val();
+                    })
+                    .get()
+                    .join(", ");
+
+                $("#selectedBatchCodes").val(selectedValues);
+            });
+
+        });
+    </script> *@
+
+    <script>
+        $("#idAddbatchcode").submit(function (e) {
+        e.preventDefault();
+
+            var newAddbatchcode = $("#newAddbatchcode").val();
+
+        $.ajax({
+                url: '/EnquirytoAdmission/AddBatchCodes',
+            type: 'POST',
+            contentType: 'application/json',
+                data: JSON.stringify({ BatchCode: newAddbatchcode }),
+            success: function (data) {
+                if (data.success) {
+                        $('#idAddbatchcode').modal('hide');
+                        var newOption = $("<option>").val(newAddbatchcode).text(newAddbatchcode);
+                        $('[name="Session"]').append(newOption).val(newAddbatchcode);
+                    alert(data.message);
+                        location.reload();
+                } else {
+                    alert(data.message);
+                }
+            },
+            error: function () {
+                alert("Error occurred");
+            }
+        });
+    });
+
+</script>
+
+                    }

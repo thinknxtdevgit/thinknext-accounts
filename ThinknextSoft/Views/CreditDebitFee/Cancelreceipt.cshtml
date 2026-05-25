@@ -1,0 +1,47 @@
+﻿@{
+    ViewBag.Title = "Cancel Receipt";
+}
+@{
+    Layout = "~/Views/Shared/_LayoutCreditDebitFee.cshtml";
+}
+
+<style>
+    .form-design {
+        background: #0076a4;
+        padding: 50px 10px 50px 10px;
+        text-align: center;
+    }
+
+    .main-content {
+        flex: 1;
+        padding: 20px;
+     
+        justify-content: center;
+        align-items: center;
+        width: 80%;
+        margin: auto;
+    }
+</style>
+<h2 style="text-align:center">Cancel Receipt</h2>
+
+<form asp-action="Cancelreceipt" method="post" class="form-design">
+    <div>
+        <label class="text-white" >College Name</label>
+        <select name="collegeName" asp-items="ViewBag.Companies" required>
+            <option value="">Select College</option>
+        </select> <label class="text-white">Receipt No</label>
+        <input type="text" name="receiptNo" required />
+        <button type="submit">Cancel Receipt</button>
+    </div>
+
+
+</form>
+
+@if (TempData["Error"] != null)
+{
+    <div style="color:red">@TempData["Error"]</div>
+}
+@if (TempData["Success"] != null)
+{
+    <div style="color:green">@TempData["Success"]</div>
+}

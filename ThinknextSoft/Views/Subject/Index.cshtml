@@ -1,0 +1,21 @@
+﻿@model IEnumerable<ThinknextSoft.Models.Subject>
+@{
+    Layout = "~/Views/Shared/_LayoutCreditDebitFee.cshtml";
+}
+<h2>Subjects List</h2>
+<a href="/Subject/Create" class="btn btn-primary">Add New Subject</a>
+<table class="table table-bordered mt-3">
+    <tr>
+        <th>Subject Name</th>
+        <th>Class Name</th>
+        <th>Teacher Name</th>
+    </tr>
+    @foreach (var item in Model)
+    {
+        <tr>
+            <td>@item.SubjectName</td>
+            <td>@item.Class.ClassName</td>
+            <td>@item.Teacher.TeacherName</td>
+        </tr>
+    }
+</table>

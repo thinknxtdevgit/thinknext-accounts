@@ -1,0 +1,32 @@
+﻿@model ThinknextSoft.Models.StudentMarksViewModel
+@{
+    Layout = "~/Views/Shared/_LayoutCreditDebitFee.cshtml";
+}
+
+<h2>Marks for @Model.StudentName (@Model.RollNo)</h2>
+
+@if(Model.SubjectMarksList.Count == 0)
+{
+    <p>No subjects found for this student.</p>
+}
+else
+{
+    <table class="table table-bordered">
+        <thead>
+            <tr>
+                <th>Subject</th>
+                <th>Marks Obtained</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach(var item in Model.SubjectMarksList)
+            {
+                <tr>
+                    <td>@item.SubjectName</td>
+                    <td>@(item.MarksObtained.HasValue ? item.MarksObtained.ToString() : "Not Available")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+

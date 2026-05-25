@@ -1,0 +1,199 @@
+﻿@model IEnumerable<ThinknextSoft.Models.PendingFeeDTO>
+
+@{
+    ViewData["Title"] = "";
+    Layout = "~/Views/Shared/_LayoutCreditDebitFee.cshtml";
+}
+
+
+
+<h2 class="mb-3">Pending Installments Report</h2>
+
+<!-- Filter Form -->
+<form method="get" asp-action="GetPendingInstallmentsByDate" class="row g-3 mb-4">
+    <div class="col-md-3">
+        <label for="fromDate" class="form-label">From Date</label>
+        @* <input type="date" name="fromDate" class="form-control" value="@ViewBag.FromDate" /> *@
+
+        <input type="date" id="fromDate" name="fromDate" class="form-control" value="@ViewBag.FromDate" />
+    </div>
+    <div class="col-md-3">
+        <label for="toDate" class="form-label">To Date</label>
+        @* <input type="date" name="toDate" class="form-control" value="@ViewBag.ToDate" /> *@
+        <input type="date" id="toDate" name="toDate" class="form-control" value="@ViewBag.ToDate" />
+
+    </div>
+    <div class="col-md-3 d-flex align-items-end">
+        <button type="submit" class="btn btn-primary me-2" id="searchBtn">Search</button>
+        <button type="submit" id="btnAll" name="showAll" value="true" class="btn btn-primary me-2">All</button>
+
+        <a asp-action="GetPendingInstallmentsByDate" id="resetBtn" class="btn btn-secondary">Reset</a>
+    </div>
+
+
+    <div style="display:none">
+        @* <button type="submit" name="showAll" value="true" class="btn btn-primary me-2">All</button> *@
+        <button type="submit" id="btnAll" name="showAll" value="true" class="btn btn-primary me-2">All</button>
+
+    </div>
+
+</form>
+
+<!-- Result Table -->
+@if (Model != null && Model.Any())
+{
+    <div style="margin-bottom:15px; text-align:right;">
+        <input type="text" id="searchBox" class="form-control" style="width:300px; display:inline-block;" placeholder="Search here...">
+    </div>
+    <table class="table table-bordered table-striped table-hover" id="installmentTable">
+        <thead class="table-dark">
+            <tr>
+                <th>ID No</th>
+                <th>Student Name</th>
+                <th>Father Name</th>
+                <th>Course</th>
+                <th>Total Debit</th>
+                <th>Total Credit</th>
+                <th>Pending Fee</th>
+                <th>Last Transaction</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.IDNo</td>
+                    <td>@item.StudentName</td>
+                    <td>@item.FatherName</td>
+                    <td>@item.Course</td>
+                    <td>@item.TotalDebit</td>
+                    <td>@item.TotalCredit</td>
+                    <td class="text-danger fw-bold">@item.PendingFee</td>
+                    <td>@item.LastTransactionDate?.ToString("yyyy-MM-dd")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+else
+{
+    <div class="alert alert-warning">
+        No pending installments found for the selected date range.
+    </div>
+}
+@section Scripts {
+    <script>
+
+        const btnAll = document.getElementById("btnAll");
+        const fromDate = document.getElementById("fromDate");
+        const toDate = document.getElementById("toDate");
+        const searchBtn = document.getElementById("searchBtn");
+
+        // ------------------------------
+        // 1️⃣ APPLY SAVED STATE ON PAGE LOAD
+        // ------------------------------
+        window.onload = function () {
+            if (localStorage.getItem("disableBtnAll") === "true") {
+                btnAll.disabled = true;
+            }
+            if (localStorage.getItem("allClicked") === "true") {
+                disableAllInputs();
+            }
+        };
+
+        // ------------------------------
+        // 2️⃣ When clicking fromDate → disable btnAll & save
+        // ------------------------------
+        fromDate.addEventListener("click", function () {
+            btnAll.disabled = true;
+            localStorage.setItem("disableBtnAll", "true");
+        });
+
+        // ------------------------------
+        // 3️⃣ When clicking toDate → disable btnAll & save
+        // ------------------------------
+        toDate.addEventListener("click", function () {
+            btnAll.disabled = true;
+            localStorage.setItem("disableBtnAll", "true");
+        });
+
+        // ------------------------------
+        // 4️⃣ When clicking SearchBtn → disable btnAll & save
+        // ------------------------------
+        searchBtn.addEventListener("click", function () {
+            btnAll.disabled = true;
+            localStorage.setItem("disableBtnAll", "true");
+        });
+
+        // ------------------------------
+        // 5️⃣ When clicking All → disable fromDate, toDate, searchBtn
+        // ------------------------------
+        btnAll.addEventListener("click", function () {
+            disableAllInputs();
+            localStorage.setItem("allClicked", "true");
+        });
+
+        function disableAllInputs() {
+            fromDate.disabled = true;
+            toDate.disabled = true;
+            searchBtn.disabled = true;
+            // btnAll remains enabled (because it's clicked)
+        }
+
+        // ------------------------------
+        // 6️⃣ RESET BUTTON → CLEAR EVERYTHING
+        // ------------------------------
+        document.getElementById("resetBtn").addEventListener("click", function () {
+            localStorage.removeItem("disableBtnAll");
+            localStorage.removeItem("allClicked");
+
+            // Reset all states immediately
+            btnAll.disabled = false;
+            fromDate.disabled = false;
+            toDate.disabled = false;
+            searchBtn.disabled = false;
+        });
+
+    </script>
+
+    <script>
+        document.getElementById("searchBox").addEventListener("keyup", function () {
+            var value = this.value.toLowerCase();
+            var rows = document.querySelectorAll("#installmentTable tbody tr");
+            rows.forEach(function (row) {
+                var text = row.textContent.toLowerCase();
+                row.style.display = text.includes(value) ? "" : "none";
+            });
+        });
+    </script>
+
+@* 
+    <script>
+        // Get elements
+        const fromDate = document.getElementById("fromDate");
+        const toDate = document.getElementById("toDate");
+        const btnAll = document.getElementById("btnAll");
+
+        // When ALL button is clicked → disable dates
+        btnAll.addEventListener("click", function () {
+            fromDate.disabled = true;
+            toDate.disabled = true;
+        });
+
+        // When date fields change → disable ALL button
+        fromDate.addEventListener("change", disableAllButtonIfDateSelected);
+        toDate.addEventListener("change", disableAllButtonIfDateSelected);
+
+        function disableAllButtonIfDateSelected() {
+            if (fromDate.value || toDate.value) {
+                btnAll.disabled = true;
+            } else {
+                btnAll.disabled = false;
+            }
+        }
+
+        // Also run on initial load if user comes back with filled dates
+        disableAllButtonIfDateSelected();
+    </script> *@
+
+}

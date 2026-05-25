@@ -1,0 +1,621 @@
+﻿@model ThinknextSoft.Models.LedgerAdmissionViewModel
+
+@{
+    ViewData["Title"] = "Day Book";
+}
+@{
+    Layout = "~/Views/Shared/_LayoutCreditDebitFee.cshtml";
+    ViewData["Title"] = "Day Book";
+}
+
+<style>
+    body {
+        background-color: #f5f9fc;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    h2 {
+        text-align: center;
+        margin-top: 30px;
+        margin-bottom: 40px;
+        color: #333;
+    }
+
+    .daybook-form {
+        max-width: 800px;
+        margin: 0 auto;
+        background-color: #E6F7F7;
+        padding: 30px 40px;
+        border-radius: 10px;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.05);
+    }
+
+    .form-label {
+        font-weight: 600;
+        color: #333;
+    }
+
+    .form-control {
+        height: 40px;
+        border-radius: 6px;
+        border: 1px solid #ccc;
+        transition: 0.3s ease;
+        background-color: #fdfdfd;
+    }
+
+        .form-control:focus {
+            border-color: #3f87f5;
+            background-color: #f0f8ff;
+            outline: none;
+        }
+
+    .form-actions {
+        margin-top: 20px;
+        display: flex;
+        gap: 15px;
+        justify-content: center; 
+    }
+
+    .btn-primary {
+        background-color: #3f87f5;
+        border: none;
+        padding: 10px 18px;
+        font-size: 15px;
+        border-radius: 6px;
+        transition: background-color 0.3s ease;
+    }
+
+        .btn-primary:hover {
+            background-color: #2b6cd9;
+        }
+
+    @@media (max-width: 768px) {
+        .form-actions {
+            flex-direction: column;
+            align-items: center;
+        }
+    }
+</style>
+
+
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger mt-3">
+        @TempData["ErrorMessage"]
+    </div>
+}
+<h2>Day Book</h2>
+<div class="daybook-form">
+    <form asp-action="SearchByDate" method="post">
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label for="StartDate" class="form-label">Start Date</label>
+                <input type="date" name="StartDate" class="form-control"
+                       value="@((ViewBag.StartDate ?? DateTime.Now).ToString("yyyy-MM-dd"))" />
+            </div>
+            <div class="col-md-6">
+                <label for="EndDate" class="form-label">End Date</label>
+                <input type="date" name="EndDate" class="form-control"
+                       value="@((ViewBag.EndDate ?? DateTime.Now).ToString("yyyy-MM-dd"))" />
+            </div>
+        </div>
+
+        <input type="hidden" id="hiddenStartDate"
+               value="@((ViewBag.StartDate ?? DateTime.Now).ToString("yyyy-MM-dd"))" />
+        <input type="hidden" id="hiddenEndDate"
+               value="@((ViewBag.EndDate ?? DateTime.Now).ToString("yyyy-MM-dd"))" />
+
+        <div class="form-actions mt-4">
+            <button type="submit" name="actionType" value="datewise" class="btn btn-primary d-none" id="searchByDateBtn">Datewise Print</button>
+            <button type="submit" name="actionType" value="print" class="btn btn-primary" id="PrintBtn">Show</button>
+        </div>
+    </form>
+</div>
+
+
+
+@if (Model != null && Model.FeeHistorydate != null && Model.FeeHistorydate.Any())
+{
+    
+        var totalCredit = Model.FeeHistorydate
+        .Where(x => (x.Credit ?? 0) > 0 && !string.IsNullOrWhiteSpace(x.ModeOfPayment))
+        .Sum(x => x.Credit ?? 0);
+
+    <h4 class="mt-4">Fee History</h4>
+
+    <div class="alert alert-success fw-bold w-25">
+        Total Ledger Credit: ₹@totalCredit.ToString("0.00")
+    </div>
+
+    <input type="text" id="searchInput" placeholder="Search..." class="form-control mb-3" style="width: 250px; float: right;" />
+
+    <table class="table table-bordered" id="myTable">
+        <thead class="table-dark">
+            <tr>
+                <th>Session</th>
+                <th>Date</th>
+                <th>IDNo</th>
+                <th>ReceiptNo</th>
+                <th>Student</th>
+                <th>FatherName</th>
+                <th>LedgerName</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model.FeeHistorydate
+           .Where(x => (x.Credit ?? 0) > 0 && !string.IsNullOrWhiteSpace(x.ModeOfPayment)))
+            {
+                <tr>
+                    <td>@item.Session</td>
+                    <td>@(item.DateEntry.HasValue ? item.DateEntry.Value.ToString("M/d/yyyy HH:mm:ss") : "")</td>
+                    <td>@item.IDNo</td>
+                    <td>@item.ReceiptNo</td>
+                    <td>@item.StudentName</td>
+                    <td>@item.FatherName</td>
+                    <td>@item.LedgerName</td>
+                </tr>
+            }
+
+            <tr class="fw-bold table-info">
+                <td colspan="6" class="text-end">Total Credit</td>
+                <td>₹@totalCredit.ToString("0.00")</td>
+            </tr>
+        </tbody>
+    </table>
+    <div class="d-flex justify-content-between mt-3">
+        <button id="prevBtn" class="btn btn-outline-secondary">Previous</button>
+        <span id="pageInfo" class="align-self-center"></span>
+        <button id="nextBtn" class="btn btn-outline-secondary">Next</button>
+    </div>
+    <div class="alert alert-success fw-bold d-none">
+        Total Ledger Credit: ₹@totalCredit.ToString("0.00")
+    </div>
+}@if (Model != null && Model.FeeHistorydate != null && Model.FeeHistorydate.Any())
+{
+    <h4 class="mt-4 d-none">Fee History</h4>
+    <table class="table table-bordered d-none" id="feeHistoryTable">
+        <thead class="table-dark">
+            <tr>
+                <th>Date</th>
+                <th>IDNo</th>
+                <th>TransactionID</th>
+                <th style="display:none">Particulars</th>
+                <th>ReceiptNo</th>
+                <th>Cheque Draft Bank</th>
+                <th>Debit</th>
+                <th style="display:none">ModeOfPayment</th>
+                <th>Credit</th>
+                <th>Student</th>
+                <th>FatherName</th>
+                <th>Course</th>
+                <th style="display:none">LedgerName</th>
+                <th style="display:none">ChequeDraftNo</th>
+                <th style="display:none">ChequeDraftDate</th>
+                <th>isCanceled</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model.FeeHistorydate)
+            {
+                var isCancelled = item.IsCanceled?.ToLower() == "cancel" || item.IsCanceled?.ToLower() == "cancelled";
+                <tr class="@(isCancelled ? "table-danger" : "")">
+                    <td>@(item.DateEntry.HasValue ? item.DateEntry.Value.ToString("M/d/yyyy HH:mm:ss") : "")</td>
+                    <td>@item.IDNo</td>
+                    <td>@item.TransactionID</td>
+                    <td style="display:none">@item.Semester</td>
+                    <td>@item.ReceiptNo</td>
+                    <td>@item.ChequeDraftBank</td>
+                    <td>@item.Debit</td>
+                    <td style="display:none">@item.ModeOfPayment</td>
+                    <td>@item.Credit</td>
+                    <td>@item.StudentName</td>
+                    <td>@item.FatherName</td>
+                    <td>@item.Course</td>
+                    <td style="display:none">@item.LedgerName</td>
+                    <td style="display:none">@item.ChequeDraftNo</td>
+                    <td style="display:none">@item.ChequeDraftDate</td>
+                    <td>@item.IsCanceled</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+
+
+@if (ViewBag.OpeningCash != null)
+{
+    <div class="alert alert-info" style="display:none">
+        Opening Cash: ₹@ViewBag.OpeningCash <br />
+        Opening Bank: ₹@ViewBag.OpeningBank
+
+    </div>
+}
+<div class="alert alert-warning" style="display:none">
+    Late Cash: ₹@ViewBag.LateCash <br />
+    Late Bank: ₹@ViewBag.LateBank
+</div>
+
+
+
+
+<button type="button" id="closeDayBtn" class="btn btn-warning">
+    Close Day
+</button>
+
+<button onclick="generatePDF()" class="btn btn-danger mb-3 d-none" id="downloadPdfBtn">PRINT</button>
+
+
+
+
+
+
+
+
+
+
+<button onclick="generatePDFrecipte()" class="btn btn-danger mb-3 d-none" id="downloadPrint">PRINTnone</button>
+
+
+@section Scripts {
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.25/jspdf.plugin.autotable.min.js"></script>
+    <script>
+        $(document).ready(function () {
+            $("#searchInput").on("keyup", function () {
+                var value = $(this).val().toLowerCase();
+                $("#myTable tbody tr").filter(function () {
+                    $(this).toggle($(this).text().toLowerCase().indexOf(value) > -1);
+                });
+            });
+        });
+    </script>
+
+    <script>
+        $(document).ready(function () {
+
+            let isClosed = '@(ViewBag.IsClosed ?? false)'.toLowerCase();
+
+            // Default hide
+            $("#closeDayBtn").addClass("d-none");
+            $("#downloadPdfBtn").addClass("d-none");
+
+            // =========================
+            // ✅ SHOW BUTTON CLICK
+            // =========================
+            $("#PrintBtn").click(function (e) {
+
+                // 🚨 AGAR CLOSED HAI → ALERT
+                if (isClosed === "true") {
+                    e.preventDefault(); // form submit roko
+
+                    alert("Tumne already close kar diya hai. Dobara print nahi kar sakte!");
+
+                    $("#closeDayBtn").addClass("d-none");
+                    $("#downloadPdfBtn").addClass("d-none");
+
+                    return false;
+                }
+
+                // warna normal flow (form submit hoga)
+            });
+
+            // =========================
+            // ✅ PAGE LOAD KE BAAD
+            // =========================
+            if (isClosed !== "true") {
+                // agar data load ho chuka hai (Model me data hai)
+                let hasData = '@(Model?.FeeHistorydate?.Any() ?? false)'.toLowerCase();
+
+                if (hasData === "true") {
+                    $("#closeDayBtn").removeClass("d-none"); // ✅ show close
+                }
+            }
+
+            // =========================
+            // ✅ CLOSE BUTTON CLICK
+            // =========================
+            $("#closeDayBtn").click(function () {
+
+                let date = $("#hiddenStartDate").val();
+
+                if (!confirm("Close this day?")) return;
+
+                $.ajax({
+                    url: '/Print/CloseDay',
+                    type: 'POST',
+                    data: { date: date },
+                    success: function (res) {
+
+                        if (res.success) {
+
+                            alert("Day Closed Successfully!");
+
+                            // Close hide, Print show
+                            $("#closeDayBtn").addClass("d-none");
+                            $("#downloadPdfBtn").removeClass("d-none");
+
+                            // 🔥 important: ab isClosed true kar do (JS me)
+                            isClosed = "true";
+                        }
+                    }
+                });
+            });
+
+        });
+    </script>
+
+    <script>
+
+
+       
+               $(document).ready(function () {
+            const rowsPerPage = 10;
+            let currentPage = 1;
+
+            function showPage(page) {
+                const rows = $('#myTable tbody tr');
+                const totalRows = rows.length;
+                const totalPages = Math.ceil(totalRows / rowsPerPage);
+
+                rows.hide(); 
+
+                const start = (page - 1) * rowsPerPage;
+                const end = start + rowsPerPage;
+
+                rows.slice(start, end).show();
+
+                $('#pageInfo').text(`Page ${page} of ${totalPages}`);
+
+                $('#prevBtn').prop('disabled', page === 1);
+                $('#nextBtn').prop('disabled', page === totalPages);
+            }
+
+            $('#prevBtn').click(function () {
+                if (currentPage > 1) {
+                    currentPage--;
+                    showPage(currentPage);
+                }
+            });
+
+            $('#nextBtn').click(function () {
+                const totalRows = $('#myTable tbody tr').length;
+                const totalPages = Math.ceil(totalRows / rowsPerPage);
+                if (currentPage < totalPages) {
+                    currentPage++;
+                    showPage(currentPage);
+                }
+            });
+
+         
+            showPage(currentPage);
+        });
+
+    </script>
+
+
+    <script>
+        async function generatePDF() {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF({ unit: 'mm', format: [360, 320] });
+
+            const now = new Date();
+            const dateOptions = {
+                year: 'numeric', month: '2-digit', day: '2-digit',
+                hour: '2-digit', minute: '2-digit', second: '2-digit'
+            };
+            const dateTimeString = now.toLocaleString('en-GB', dateOptions).replace(',', '');
+            const centerX = 126;
+
+            doc.setFontSize(10);
+            doc.setFont("helvetica", "normal");
+            doc.text(`Generated on: ${dateTimeString}`, 290, 10, { align: "right" });
+
+            doc.setFontSize(20);
+            doc.setFont("helvetica", "bold");
+            doc.text("ThinkNEXT System Private Limited", 180, 18, { align: "center" });
+
+            doc.setFontSize(14);
+            doc.setFont("helvetica", "normal");
+            doc.text("S.C.F. 113, TF, Sector-65, Phase-11, Mohali (Chandigarh)", 180, 28, { align: "center" });
+
+            const fromDate = document.getElementById('hiddenStartDate')?.value;
+            const toDate = document.getElementById('hiddenEndDate')?.value;
+
+            function formatDate(dateStr) {
+                if (!dateStr) return '';
+                const [year, month, day] = dateStr.split('-');
+                return `${day}/${month}/${year}`;
+            }
+
+            const formattedFrom = formatDate(fromDate);
+            const formattedTo = formatDate(toDate);
+
+            doc.setFontSize(16);
+            doc.setFont("helvetica", "bold");
+            doc.text("Day Book", centerX + 20, 40);
+            // ✅ NEW: Opening & Late values (sirf show karna hai)
+
+            const openingCash = parseFloat('@(ViewBag.OpeningCash ?? 0)').toFixed(2);
+            const openingBank = parseFloat('@(ViewBag.OpeningBank ?? 0)').toFixed(2);
+            const lateCashCalc = parseFloat('@(ViewBag.LateCash ?? 0)').toFixed(2);
+            const lateBankCalc = parseFloat('@(ViewBag.LateBank ?? 0)').toFixed(2);
+
+
+
+            const totalCash = parseFloat('@Model.TotalCash').toFixed(2);
+            const totalBank = parseFloat('@Model.TotalBank').toFixed(2);
+            const totalCredit = parseFloat('@Model.TotalCredit').toFixed(2);
+            const totalCancelledAmt = parseFloat('@Model.TotalCancelledAmount').toFixed(2);
+            const totalCancelled = parseFloat('@Model.TotalCancelled').toFixed(2);
+            const transactionCount = '@Model.TransactionCount';
+
+            const totalAmount = (parseFloat(totalCredit) - parseFloat(totalCancelledAmt)).toFixed(2);
+
+            // ✅ SHOW Opening & Late (NO ADDITION)
+            let infoY = 42;  // 👈 upar le aaye
+
+            doc.setFontSize(11);
+            doc.setFont("helvetica", "bold");
+
+
+
+            doc.text(`Opening Cash: ${openingCash}`, 15, infoY);
+            doc.text(`Opening Bank: ${openingBank}`, 80, infoY);
+
+            infoY += 6;
+
+            doc.text(`Late Cash: ${lateCashCalc}`, 15, infoY);
+            doc.text(`Late Bank: ${lateBankCalc}`, 80, infoY);
+
+
+
+            const summaryY = 60;   // 👈 neeche bhej diya
+            doc.setFont("helvetica", "bold");
+            doc.setFontSize(13);
+            doc.setTextColor(0, 0, 0);
+            doc.text("Total Cash:", 15, summaryY);
+            doc.text("Bank Deposit:", 70, summaryY);
+            doc.text("CancelledAmt:", 135, summaryY);
+            doc.text("TotalCancelled:", 196, summaryY);
+            doc.text("Total:", 255, summaryY);
+
+            doc.setTextColor(100);
+            doc.text(`${totalCash}`, 40, summaryY);
+            doc.text(`${totalBank}`, 102, summaryY);
+            doc.text(`${totalCancelledAmt}`, 168, summaryY);
+            doc.text(`${totalCancelled}`, 231, summaryY);
+            doc.text(`${totalCredit}`, 270, summaryY);
+
+            const nextY = summaryY + 8;
+            doc.setFontSize(12);
+            doc.setFont("helvetica", "normal");
+            doc.setTextColor(0, 0, 0);
+
+            const totalTransactionsText = `Total Transactions: ${transactionCount}`;
+            const dateEntryText = (formattedFrom && formattedTo) ? `Day Book: ${formattedFrom} - ${formattedTo}` : '';
+            doc.text(totalTransactionsText, 15, nextY);
+
+            if (dateEntryText) {
+                doc.text(dateEntryText, 180, nextY, { align: "right" });
+
+                doc.setFont("helvetica", "bold");
+                doc.text(`Total Credit: ${totalAmount}`, 220, nextY);
+            }
+
+            const tableStartY = summaryY + 20;
+
+            const head = [[
+                "Date Entry",
+                "ID No\nTransaction ID",
+                "Student Name\nCourse",
+                "Mode of Payment\nFather Name",
+                "Receipt No\nDuration",
+                "Cheque Draft No\nCheque Draft Date",
+                "Cheque Draft Bank",
+                "Credit",
+                "Debit",
+                "Status"
+            ]];
+
+            const body = [];
+            let totalCreditCalc = 0;
+            let totalDebitCalc = 0;
+
+            const rows = document.querySelectorAll("#feeHistoryTable tbody tr");
+            rows.forEach(row => {
+                const cells = row.querySelectorAll("td");
+                const isTotalRow = Array.from(cells).some(cell => cell.textContent.trim().toLowerCase() === "total");
+                if (isTotalRow) return;
+
+                const creditVal = parseFloat(cells[8]?.textContent.trim()) || 0;
+                const debitVal = parseFloat(cells[6]?.textContent.trim()) || 0;
+
+                const chequeDraftNo = cells[13]?.textContent.trim() || "";
+                const chequeDraftDate = cells[14]?.textContent.trim() || "";
+                const chequeDraftInfo = `${chequeDraftNo}\n${chequeDraftDate}`;
+
+                const chequeDraftBank = cells[5]?.textContent.trim() || "";
+
+                const idNo = cells[1]?.textContent.trim() || "";
+                const transactionId = cells[2]?.textContent.trim() || "";
+                const idTransaction = `${idNo}\n${transactionId}`;
+
+                const isCanceledValue = (cells[15]?.textContent || "").trim();
+
+                const cancelStrings = ["cancel", "cancelled", "true", "yes"];
+                const statusText = cancelStrings.includes(isCanceledValue.toLowerCase()) ? "Cancelled" : "";
+
+                const rowData = [
+                    `${cells[0]?.textContent.trim()}`,
+                    idTransaction,
+                    `${cells[9]?.textContent.trim()}\n${cells[11]?.textContent.trim()}`,
+                    `${cells[7]?.textContent.trim()}\n${cells[10]?.textContent.trim()}`,
+                    `${cells[4]?.textContent.trim()}\n${cells[3]?.textContent.trim()}`,
+                    chequeDraftInfo,
+                    chequeDraftBank,
+                    `${creditVal.toFixed(2)}`,
+                    `${debitVal.toFixed(2)}`,
+                    statusText
+                ];
+                body.push(rowData);
+                totalCreditCalc += creditVal;
+                totalDebitCalc += debitVal;
+            });
+            const totalDebitTop = totalDebitCalc.toFixed(2);
+            doc.setFont("helvetica", "bold");
+            doc.text(`TotalDebit: ${totalDebitTop}`, 220, nextY + 6);
+
+            doc.autoTable({
+                head: head,
+                body: body,
+                startY: tableStartY,
+                styles: {
+                    cellPadding: 4,
+                    fontSize: 10,
+                    valign: 'top',
+                    lineColor: [0, 0, 0],
+                    lineWidth: 0.1,
+                    halign: 'left',
+                    minCellHeight: 12
+                },
+                headStyles: {
+                    fillColor: [240, 240, 240],
+                    textColor: [0, 0, 0],
+                    fontStyle: 'bold',
+                    halign: 'center'
+                },
+                columnStyles: {
+                    0: { cellWidth: 24 },
+                    1: { cellWidth: 28 },
+                    2: { cellWidth: 42 },
+                    3: { cellWidth: 38 },
+                    4: { cellWidth: 29 },
+                    5: { cellWidth: 36 },
+                    6: { cellWidth: 30 },
+                    7: { cellWidth: 24 },
+                    8: { cellWidth: 27 },
+                    9: { cellWidth: 24 }
+                },
+                foot: [
+                    [
+                        { content: 'Total', colSpan: 7, styles: { halign: 'right', fontStyle: 'bold' } },
+                        { content: totalCreditCalc.toFixed(2), styles: { fontStyle: 'bold', halign: 'right' } },
+                        { content: totalDebitCalc.toFixed(2), styles: { fontStyle: 'bold', halign: 'right' } }
+                    ]
+                ],
+                showFoot: 'lastPage'
+            });
+
+            const pdfBlob = doc.output('blob');
+            const url = URL.createObjectURL(pdfBlob);
+            window.open(url);
+        }
+    </script>
+
+
+}

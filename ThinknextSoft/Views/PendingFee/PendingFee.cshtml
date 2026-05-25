@@ -1,0 +1,195 @@
+﻿@model ThinknextSoft.Models.PendingFeeViewModel
+
+@{
+    Layout = "~/Views/Shared/_LayoutCreditDebitFee.cshtml";
+    ViewBag.Title = "Pending Fee";
+}
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+
+<div class="container mt-5">
+    <h3 class="mb-4"style="text-align:center">Pending Fee Report</h3>
+
+    <form method="post" class="row g-3">
+        <div class="col-md-4">
+            <label asp-for="CollegeName" class="form-label">Company Name</label>
+            <select asp-for="CollegeName" asp-items="ViewBag.Companies" class="form-select">
+                <option value="">-- Select Company --</option>
+            </select>
+        </div>
+
+        <div class="col-md-4">
+            <label asp-for="Session" class="form-label">Session</label>
+            <select asp-for="Session" asp-items="ViewBag.Session" class="form-select">
+                <option value="">-- Select Session --</option>
+            </select>
+        </div>
+
+        <div class="col-md-4">
+            <label asp-for="Courses" class="form-label">Course</label>
+            <select asp-for="Courses" asp-items="ViewBag.Courses" class="form-select">
+                <option value="">-- Select Course --</option>
+            </select>
+        </div>
+
+        <div class="col-md-4">
+            <label asp-for="TrainingType" class="form-label">Training Type</label>
+            <input asp-for="TrainingType" class="form-control" placeholder="e.g. Internship, Workshop" />
+        </div>
+
+        <div class="col-md-4 d-flex align-items-end">
+            <div class="form-check">
+                <input asp-for="UseDateFilter" class="form-check-input" type="checkbox" id="useDateCheckbox" />
+                <label class="form-check-label" for="useDateCheckbox">Use Date Filter</label>
+            </div>
+        </div>
+
+        <div class="col-md-4 date-fields">
+            <label asp-for="StartDate" class="form-label">Start Date</label>
+            <input asp-for="StartDate" type="date" class="form-control" id="startDate" value="@DateTime.Now.ToString("yyyy-MM-dd")" disabled />
+        </div>
+
+        <div class="col-md-4 date-fields">
+            <label asp-for="EndDate" class="form-label">End Date</label>
+            <input asp-for="EndDate" type="date" class="form-control" id="endDate" value="@DateTime.Now.ToString("yyyy-MM-dd")" disabled />
+        </div>
+
+
+        <div class="col-12">
+            <button type="submit" class="btn btn-primary">Display</button>
+        </div>
+    </form>
+
+    @if (Model.Results != null && Model.Results.Any())
+    {
+        <hr class="my-4" />
+        <div class="row mb-3">
+            <div class="col-md-3"><strong>Total Debits:</strong> @ViewBag.TotalDebits</div>
+            <div class="col-md-3"><strong>Total Credits:</strong> @ViewBag.TotalCredits</div>
+            <div class="col-md-3"><strong>Balance:</strong> @ViewBag.Balance</div>
+            <div class="col-md-3"><strong>Total Records:</strong> @ViewBag.TotalRecords</div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-bordered table-striped table-hover">
+                <thead class="table-dark">
+                    <tr>
+                        <th>ID No</th>
+                        <th>Student Name</th>
+                        <th>Father Name</th>
+                        <th>Course</th>
+                        <th>Student Mobile</th>
+                        <th>Father Mobile</th>
+                        <th>Status</th>
+                        <th>Debit</th>
+                        <th>Credit</th>
+                        <th>Balance</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.Results)
+                    {
+                        <tr>
+                            <td>@item.IDNo</td>
+                            <td>@item.StudentName</td>
+                            <td>@item.FatherName</td>
+                            <td>@item.Course</td>
+                            <td>@item.StudentMobileNo</td>
+                            <td>@item.FatherMobileNo</td>
+                            <td>@item.StudentStatus</td>
+                            <td>@item.Debit</td>
+                            <td>@item.Credit</td>
+                            <td>@item.Balance</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+            <div class="d-flex justify-content-between mt-3">
+                <button id="prevBtn" class="btn btn-outline-secondary">Previous</button>
+                <span id="pageInfo" class="align-self-center"></span>
+                <button id="nextBtn" class="btn btn-outline-secondary">Next</button>
+            </div>
+        </div>
+
+
+
+
+
+        <a href="@Url.Action("PendingFeeGeneratePdf", "PendingFee", new {
+    CollegeName = Model.CollegeName,
+    Session = Model.Session,
+    Courses = Model.Courses,
+    UseDateFilter = Model.UseDateFilter,
+    StartDate = Model.StartDate?.ToString("yyyy-MM-dd"),
+    EndDate = Model.EndDate?.ToString("yyyy-MM-dd"),
+    t = DateTime.Now.Ticks 
+})" target="_blank" class="btn btn-danger">
+            <i class="bi bi-file-earmark-pdf"></i> Download PDF
+        </a>
+
+
+    }
+</div>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const checkbox = document.getElementById('useDateCheckbox');
+        const startDate = document.getElementById('startDate');
+        const endDate = document.getElementById('endDate');
+
+        function toggleDateFields() {
+            const isChecked = checkbox.checked;
+
+            startDate.disabled = !isChecked;
+            endDate.disabled = !isChecked;
+
+            if (!isChecked) {
+              
+                const today = new Date().toISOString().split('T')[0];
+                startDate.value = today;
+                endDate.value = today;
+            }
+        }
+
+        checkbox.addEventListener('change', toggleDateFields);
+        toggleDateFields(); 
+    });
+</script>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+    $(document).ready(function () {
+        var rowsPerPage = 15;
+        var rows = $(".table tbody tr");
+        var totalRows = rows.length;
+        var currentPage = 1;
+        var totalPages = Math.ceil(totalRows / rowsPerPage);
+
+        function showPage(page) {
+            rows.hide();
+            var start = (page - 1) * rowsPerPage;
+            var end = start + rowsPerPage;
+            rows.slice(start, end).show();
+
+            $("#pageInfo").text("Page " + page + " of " + totalPages);
+
+            $("#prevBtn").prop("disabled", page === 1);
+            $("#nextBtn").prop("disabled", page === totalPages);
+        }
+
+        $("#prevBtn").click(function () {
+            if (currentPage > 1) {
+                currentPage--;
+                showPage(currentPage);
+            }
+        });
+
+        $("#nextBtn").click(function () {
+            if (currentPage < totalPages) {
+                currentPage++;
+                showPage(currentPage);
+            }
+        });
+
+       
+        showPage(currentPage);
+    });
+</script>

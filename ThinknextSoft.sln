@@ -1,0 +1,31 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.13.35931.197
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ThinknextSoft", "ThinknextSoft\ThinknextSoft.csproj", "{D845653B-7CBF-4FF8-9AE4-EBB0011F0CAD}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "RDLC", "RDLC\RDLC.csproj", "{86505415-0367-43C5-9FAA-E7C6E19FE3DF}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{D845653B-7CBF-4FF8-9AE4-EBB0011F0CAD}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D845653B-7CBF-4FF8-9AE4-EBB0011F0CAD}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D845653B-7CBF-4FF8-9AE4-EBB0011F0CAD}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{D845653B-7CBF-4FF8-9AE4-EBB0011F0CAD}.Release|Any CPU.Build.0 = Release|Any CPU
+		{86505415-0367-43C5-9FAA-E7C6E19FE3DF}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{86505415-0367-43C5-9FAA-E7C6E19FE3DF}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{86505415-0367-43C5-9FAA-E7C6E19FE3DF}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{86505415-0367-43C5-9FAA-E7C6E19FE3DF}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {CC10B6D1-F530-41A2-99DF-11086CB95658}
+	EndGlobalSection
+EndGlobal

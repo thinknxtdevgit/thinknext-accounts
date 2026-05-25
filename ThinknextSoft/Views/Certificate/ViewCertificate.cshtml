@@ -1,0 +1,321 @@
+﻿@{
+    Layout = "~/Views/Shared/_LayoutCreditDebitFee.cshtml";
+    ViewData["Title"] = "Day Book";
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Certificate</title>
+
+    <!-- jQuery -->
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+
+    <!-- html2canvas -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+    <!-- jsPDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+    <style>
+
+        body {
+            margin: 0;
+            padding: 0px !important;
+            background: #f5f5f5;
+            font-family: auto;
+            /* Poore page par text selection block karne ke liye */
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+            position:relative;
+        }
+
+        .top-bar {
+            width: 1400px;
+            margin: auto auto 20px auto;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        #certificateId, #referenceNo {
+            flex: 1;
+            padding: 12px;
+            font-size: 18px;
+            border: 1px solid #cbd5e1;
+            border-radius: 5px;
+            position:relative;
+        }
+
+        button {
+            padding: 12px 20px;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+            border-radius: 5px;
+            color: #fff;
+        }
+
+        #loadBtn {
+            background: #0f54bb;
+        }
+
+        #downloadPdf {
+            background: green;
+        }
+
+        /* Certificate container initial state disabled (display: none) */
+        .certificate-container {
+            display: none;
+            position: relative;
+            width: 1400px;
+            margin: auto;
+            background: #fff;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            margin-bottom: 50px;
+            position:relative;
+           
+        }
+
+            /* Image ko drag aur click se bachane ke liye CSS security */
+            .certificate-container img {
+                width: 100%;
+                display: block;
+               
+                pointer-events: none; /* Mouse clicks aur drag completely disable */
+                -webkit-touch-callout: none; /* Mobile long-press menu disable */
+                
+            }
+
+        /* Student + Father Name */
+        #fullName {
+            position: absolute;
+            top: 370px;
+            left:150px;
+            width: 760px;
+            text-align: center;
+            font-size: 28px;
+            font-weight: 500;
+            color: #000;
+            font-family: 'Monotype Corsiva', "Lucida Calligraphy", cursive;
+            
+        }
+
+        /* Course Name */
+        #course {
+            position: absolute;
+            top: 630px;
+            left:380px;
+            width: 500px;
+            text-align: left;
+            font-size: 28px;
+            color: #000;
+            font-family: 'Monotype Corsiva', "Lucida Calligraphy", cursive;
+        }
+        /* From Date */
+        #fromDate {
+            position: absolute;
+            top: 520px;
+            left: 431px;
+            font-size: 28px;
+            color: #000;
+            font-family: 'Monotype Corsiva', "Lucida Calligraphy", cursive;
+        }
+
+        /* To Date */
+        #toDate {
+            position: absolute;
+            top: 520px;
+            left: 810px;
+            font-size: 28px;
+            color: #000;
+            font-family: 'Monotype Corsiva', "Lucida Calligraphy", cursive;
+        }
+
+        /* Grade */
+        #grade {
+            position: absolute;
+            top: 630px;
+            left: 1000px;
+            font-size: 28px;
+            font-weight: 500;
+            color: #000;
+            font-family: 'Monotype Corsiva', "Lucida Calligraphy", cursive;
+        }
+
+        /* Certificate ID Text */
+        #certificateIdText {
+            position: absolute;
+            top: 160px;
+            left: 912px;
+            width: 300px;
+            font-size: 27px;
+            color: #000;
+            line-height: 28px;
+            text-align: left;
+            font-weight: 700;
+        }
+
+        /* Reference Number Text */
+        #referenceText {
+            position: absolute;
+            top: 186px;
+            left: 914px;
+            width: 300px;
+            font-size: 27px;
+            color: #000;
+            line-height: 28px;
+            text-align: left;
+            font-family: 'Monotype Corsiva', "Lucida Calligraphy", cursive;
+        }
+
+    </style>
+</head>
+<body oncontextmenu="return false;">
+    <!-- Poore page par right-click disabled -->
+    <!-- Top Controls -->
+    <div class="top-bar">
+
+        <input type="text"
+               id="certificateId"
+               placeholder="Enter Certificate ID">
+
+        <!-- NEW REF NO FIELD -->
+        <input type="text"
+               id="referenceNo"
+               placeholder="Enter Reference No">
+
+        <button id="loadBtn">Load Certificate</button>
+
+        <button id="downloadPdf">Download PDF</button>
+
+    </div>
+
+    <!-- Certificate (By default hidden rehga jab tak data na aye) -->
+    <div class="certificate-container" id="certificate">
+        <div id="certificateIdText"></div>
+        <div id="referenceText"></div>
+
+        <!-- draggable="false" handles modern desktop dragging protection -->
+        <img src="~/images/Industrial-Training-Certificate-8-Award.jpg" asp-append-version="true" draggable="false" />
+
+        <div id="fullName"></div>
+        <div id="course"></div>
+        <div id="fromDate"></div>
+        <div id="toDate"></div>
+        <div id="grade" style="display:none;">A</div>
+    </div>
+
+    <script>
+        // ================= SECURITY SCRIPTS =================
+
+        // Keyboard Copy, Save, aur Print Shortcuts block karne ke liye
+        $(document).keydown(function (e) {
+            // 67 = C, 83 = S, 80 = P, 123 = F12
+            if (e.ctrlKey && (e.keyCode === 67 || e.keyCode === 83 || e.keyCode === 80)) {
+                alert("Security Alert: Direct copying, printing or saving is disabled. Please use the Download PDF button.");
+                e.preventDefault();
+                return false;
+            }
+            if (e.keyCode === 123) {
+                e.preventDefault();
+                return false;
+            }
+        });
+
+        // Certificate element par context menu explicit block
+        $('#certificate').on('contextmenu', function (e) {
+            e.preventDefault();
+            return false;
+        });
+
+
+        // ================= DATA LOADING =================
+        $("#loadBtn").click(function () {
+
+            let id = $("#certificateId").val().trim();
+            let refNo = $("#referenceNo").val().trim();
+
+            if (!id) {
+                alert("Enter ID");
+                $("#certificate").hide();
+                return;
+            }
+
+            $.ajax({
+                url: "/api/Certificate/GetData/" + id,
+                type: "GET",
+                success: function (res) {
+
+                    console.log(res);
+
+                    if (res) {
+                        let relation = "S/O";
+
+                        if ((res.sex || "").toLowerCase() === "female") {
+                            relation = "D/O";
+                        }
+
+                        // Dynamic value assignment
+                        $("#certificateIdText").text("Certificate ID: " + id);
+                        $("#referenceText").text("Ref.No. " + refNo);
+                        $("#fullName").text(res.studentName + " " + relation + " " + res.fatherName);
+                        $("#course").text(res.course);
+                        $("#fromDate").text(res.trainingFrom);
+                        $("#toDate").text(res.trainingTo);
+                        $("#grade").show();
+
+                        // Sab fill ho jaane ke baad hi certificate section show hoga
+                        $("#certificate").fadeIn(300);
+                    } else {
+                        alert("No data found for this ID");
+                        $("#certificate").hide();
+                    }
+                },
+                error: function (err) {
+                    alert(err.responseJSON?.message || "Error fetching data");
+                    $("#certificate").hide();
+                }
+            });
+        });
+
+
+        // ================= DOWNLOAD PDF =================
+        $("#downloadPdf").click(function () {
+
+            // Check if certificate is visible/loaded or not
+            if (!$("#certificate").is(":visible")) {
+                alert("Please load certificate data first before downloading.");
+                return;
+            }
+
+            const { jsPDF } = window.jspdf;
+            let certificate = document.querySelector("#certificate");
+
+            html2canvas(certificate, {
+                scale: 3,
+                useCORS: true
+            }).then(function (canvas) {
+
+                let imgData = canvas.toDataURL("image/jpeg", 1.0);
+
+                let pdf = new jsPDF({
+                    orientation: 'landscape',
+                    unit: 'px',
+                    format: [1400, 990]
+                });
+
+                pdf.addImage(imgData, 'JPEG', 0, 0, 1400, 990);
+
+                let certId = $("#certificateId").val();
+                pdf.save("Certificate-" + certId + ".pdf");
+            });
+        });
+
+    </script>
+
+</body>
+</html>

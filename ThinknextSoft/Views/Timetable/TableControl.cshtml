@@ -1,0 +1,27 @@
+﻿@{
+    ViewBag.Title = "Table Control";
+}
+
+<h2>Table Control</h2>
+
+<!-- Button 1: Block all except Enquiries -->
+<form asp-controller="Timetable" asp-action="BlockOtherTables" method="post" class="mb-2">
+    <button type="submit" class="btn btn-danger">Temporarily Block All Tables (Except Enquiries)</button>
+</form>
+
+<!-- Button 2: Activate UserMaster table -->
+<form asp-controller="Timetable" asp-action="ActivateTable" method="post" class="mb-2">
+    <input type="hidden" name="tableName" value="UserMaster" />
+    <button type="submit" class="btn btn-primary">Activate UserMaster Table</button>
+</form>
+
+<!-- Button 3: Activate Ledger table -->
+<form asp-controller="Timetable" asp-action="ActivateTable" method="post">
+    <input type="hidden" name="tableName" value="Ledger" />
+    <button type="submit" class="btn btn-primary">Activate Ledger Table</button>
+</form>
+
+@if (ViewBag.Message != null)
+{
+    <div class="alert alert-success mt-2">@ViewBag.Message</div>
+}

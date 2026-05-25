@@ -1,0 +1,68 @@
+﻿@model List<ThinknextSoft.Models.Student>
+
+@{
+    Layout = "~/Views/Shared/_LayoutCreditDebitFee.cshtml";
+    var today = DateTime.Now.ToString("yyyy-MM-dd");
+}
+
+<h2>Mark Attendance</h2>
+
+<form asp-action="Create" method="get">
+    <div class="form-group">
+        <label>Select Class</label>
+        <select name="classId" class="form-control" onchange="this.form.submit();">
+            <option value="">-- Select Class --</option>
+            @foreach (var cls in (SelectList)ViewBag.Classes)
+            {
+                <option value="@cls.Value" selected="@(ViewBag.SelectedClassId != null && ViewBag.SelectedClassId.ToString() == cls.Value ? "selected" : null)">
+                    @cls.Text
+                </option>
+            }
+        </select>
+
+    </div>
+</form>
+
+@if (Model.Count > 0)
+{
+    <form asp-action="Create" method="post">
+        @Html.AntiForgeryToken()
+
+        <div class="form-group">
+            <label>Date</label>
+            <input type="date" name="Date" value="@today" class="form-control" />
+        </div>
+
+        <table class="table table-bordered">
+            <thead>
+                <tr>
+                    <th>Student Name</th>
+                    <th>Present</th>
+                </tr>
+            </thead>
+            <tbody>
+                @for (int i = 0; i < Model.Count; i++)
+                {
+                    <tr>
+                        <td>
+                            @Model[i].StudentName
+                            <input type="hidden" name="Attendances[@i].StudentId" value="@Model[i].StudentId" />
+                        </td>
+                        <td>
+                            <input type="checkbox" name="Attendances[@i].IsPresent" value="true" />
+                            <input type="hidden" name="Attendances[@i].IsPresent" value="false" />
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+
+        <button type="submit" class="btn btn-primary">Save Attendance</button>
+    </form>
+}
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

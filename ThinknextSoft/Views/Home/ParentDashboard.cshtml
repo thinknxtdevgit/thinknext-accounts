@@ -1,0 +1,50 @@
+﻿@model ThinknextSoft.Models.ParentDashboardViewModel
+@{
+    Layout = "~/Views/Shared/_LayoutParent.cshtml";
+}
+<h2>Welcome, @Model.Student.StudentName</h2>
+
+<h3>Attendance</h3>
+<table class="table">
+    <thead><tr><th>Date</th><th>Status</th></tr></thead>
+    <tbody>
+        @foreach (var a in Model.Attendance)
+        {
+            <tr>
+                <td>@a.Date.ToShortDateString()</td>
+                <td>@(a.IsPresent ? "Present" : "Absent")</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<h3>Marks</h3>
+<table class="table">
+    <thead><tr><th>Subject</th><th>Marks</th><th>Teacher</th></tr></thead>
+    <tbody>
+        @foreach (var m in Model.Marks)
+        {
+            <tr>
+                <td>@m.Subject.SubjectName</td>
+                <td>@m.MarksObtained</td>
+                <td>@m.Subject.Teacher.TeacherName</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<h3>Payment History</h3>
+<table class="table">
+    <thead><tr><th>Debit</th><th>Credit</th><th>Date</th></tr></thead>
+    <tbody>
+        @foreach (var p in Model.PaymentHistory)
+        {
+            <tr>
+                
+                <td>@p.Debit</td>
+                <td>@p.Credit</td>
+                <td>@p.DateEntry</td>
+            </tr>
+        }
+    </tbody>
+</table>

@@ -1,0 +1,246 @@
+﻿@model IEnumerable<ThinknextSoft.Models.Enquiry>
+
+
+@{
+    Layout = "~/Views/Shared/_LayoutCreditDebitFee.cshtml";
+    ViewBag.Title = "Enquiry List";
+    var role = Context.Session.GetString("UserRole") ?? "";
+
+}
+<h2 class="text-center mb-4">Enquiry List</h2>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success">@TempData["SuccessMessage"]</div>
+}
+
+
+
+<a href="/EnquirytoAdmission/ExportAllEnquiries" class="btn btn-success">
+    Download All Enquiries Excel
+</a>
+
+
+
+<div style="margin-bottom:15px; text-align:right;">
+    <input type="text" id="searchBox" class="form-control" style="width:300px; display:inline-block;" placeholder="Search here...">
+</div>
+<table class="table table-bordered table-striped" id="EnquiryTable">
+    <thead class="table-dark">
+        <tr>
+            <th>Enquiry ID</th>
+            <th>Student Name</th>
+            <th>Mobile</th>
+            <th>Email</th>
+            <th>Course</th>
+            <th>Training Type</th>
+            <th>Interested Courses</th>
+            <th>Photo</th>
+            <th>Action</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.EnquiryNo</td>
+                <td>@item.StudentName</td>
+                <td>@item.MobileNumber</td>
+                <td>@item.Email</td>
+                <td>@item.Course</td>
+                <td>@item.TrainingType</td>
+                <td>@item.CoursesInterestedIn</td>
+                <td>
+                    @if (!string.IsNullOrEmpty(item.StudentPhotoPath))
+                    {
+
+                        <img src="@item.StudentPhotoPath"
+                             width="70"
+                             height="70"
+                             style="object-fit:cover;border-radius:5px;" />
+
+                    }
+                    else
+                    {
+                        <span>No Photo</span>
+                    }
+                </td>
+
+                <td class="text-center">
+       
+                    <a asp-controller="EnquirytoAdmission"
+                       asp-action="AdmissionForm"
+                       asp-route-enquiryId="@item.EnquiryNo"
+                       class="btn btn-sm btn-success">
+                        Enquiry to Admission
+                    </a>
+
+                    <!-- Counselor Button -->
+                    <a asp-controller="EnquirytoAdmission"
+                       asp-action="Counselor"
+                       asp-route-enquiryId="@item.EnquiryNo"
+                       class="btn btn-sm btn-info mt-1">
+                        Counselor
+                    </a>
+                   
+                </td>
+
+
+            </tr>
+        }
+    </tbody>
+</table>
+
+
+<div class="d-flex justify-content-center mt-3">
+    <ul class="pagination" id="pagination"></ul>
+</div>
+
+<div class="text-center mt-3 d-none">
+    <a asp-action="Create" class="btn btn-primary">Add New Enquiry</a>
+</div>
+@section Scripts {
+    <script>
+        function openInExcel() {
+            let table = document.getElementById("EnquiryTable").outerHTML;
+            let url = 'data:application/vnd.ms-excel,' + encodeURIComponent(table);
+            window.open(url);
+        }
+        const rowsPerPage = 10;
+        const table = document.getElementById("EnquiryTable");
+        const tbody = table.querySelector("tbody");
+        const allRows = Array.from(tbody.querySelectorAll("tr"));
+        const pagination = document.getElementById("pagination");
+        let currentPage = 1;
+        let filteredRows = [...allRows];
+
+        function displayRows(page) {
+            tbody.innerHTML = "";
+            let start = (page - 1) * rowsPerPage;
+            let end = start + rowsPerPage;
+
+            filteredRows.slice(start, end).forEach(row => {
+                row.style.display = "";
+                tbody.appendChild(row);
+            });
+        }
+
+        function setupPagination() {
+            pagination.innerHTML = "";
+
+            let pageCount = Math.ceil(filteredRows.length / rowsPerPage);
+            if (pageCount === 0) return;
+
+            // Previous Button
+            let prev = document.createElement("li");
+            prev.className = "page-item " + (currentPage === 1 ? "disabled" : "");
+            prev.innerHTML = `<a class="page-link" href="#">Previous</a>`;
+
+            prev.onclick = function (e) {
+                e.preventDefault();
+
+                if (currentPage > 1) {
+                    currentPage--;
+                    displayRows(currentPage);
+                    setupPagination();
+                }
+            };
+
+            pagination.appendChild(prev);
+
+            // Page Number Logic
+            let startPage = Math.max(1, currentPage - 2);
+            let endPage = Math.min(pageCount, currentPage + 2);
+
+            // First Page
+            if (startPage > 1) {
+                addPageButton(1);
+
+                if (startPage > 2) {
+                    addDots();
+                }
+            }
+
+            // Middle Pages
+            for (let i = startPage; i <= endPage; i++) {
+                addPageButton(i);
+            }
+
+            // Last Page
+            if (endPage < pageCount) {
+
+                if (endPage < pageCount - 1) {
+                    addDots();
+                }
+
+                addPageButton(pageCount);
+            }
+
+            // Next Button
+            let next = document.createElement("li");
+            next.className = "page-item " + (currentPage === pageCount ? "disabled" : "");
+            next.innerHTML = `<a class="page-link" href="#">Next</a>`;
+
+            next.onclick = function (e) {
+                e.preventDefault();
+
+                if (currentPage < pageCount) {
+                    currentPage++;
+                    displayRows(currentPage);
+                    setupPagination();
+                }
+            };
+
+            pagination.appendChild(next);
+        }
+
+        // Page Button Function
+        function addPageButton(pageNumber) {
+
+            let li = document.createElement("li");
+
+            li.className = "page-item " + (pageNumber === currentPage ? "active" : "");
+
+            li.innerHTML = `<a class="page-link" href="#">${pageNumber}</a>`;
+
+            li.onclick = function (e) {
+                e.preventDefault();
+
+                currentPage = pageNumber;
+
+                displayRows(currentPage);
+                setupPagination();
+            };
+
+            pagination.appendChild(li);
+        }
+
+        // Dots Function
+        function addDots() {
+
+            let li = document.createElement("li");
+
+            li.className = "page-item disabled";
+
+            li.innerHTML = `<span class="page-link">...</span>`;
+
+            pagination.appendChild(li);
+        }
+        //  Search + Pagination sync
+        document.getElementById("searchBox").addEventListener("keyup", function () {
+            const value = this.value.toLowerCase();
+            currentPage = 1;
+
+            filteredRows = allRows.filter(row =>
+                row.textContent.toLowerCase().includes(value)
+            );
+
+            displayRows(currentPage);
+            setupPagination();
+        });
+
+        //  Initial Load
+        displayRows(currentPage);
+        setupPagination();
+    </script>
+}

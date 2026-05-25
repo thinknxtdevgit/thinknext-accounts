@@ -1,0 +1,29 @@
+﻿@model IEnumerable<ThinknextSoft.Models.Student>
+
+@{
+    Layout = "~/Views/Shared/_LayoutCreditDebitFee.cshtml";
+}
+
+<h2>Student List</h2>
+
+<table class="table table-bordered">
+    <thead>
+        <tr>
+            <th>Roll No</th>
+            <th>Name</th>
+            <th>Class</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var student in Model)
+        {
+            <tr>
+                <td>@student.RollNo</td>
+                <td>@student.StudentName</td>
+                <td>@student.Class?.ClassName</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<a href="@Url.Action("Create", "Student")" class="btn btn-primary">Add New Student</a>

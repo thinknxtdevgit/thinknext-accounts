@@ -1,0 +1,68 @@
+﻿@model IEnumerable<ThinknextSoft.Models.InstallmentStatusDto>
+
+@{
+    Layout = "~/Views/Shared/_LayoutCreditDebitFee.cshtml";
+    ViewBag.Title = "Installment Report";
+}
+<form method="get" asp-action="GetAllInstallmentStatus">
+    <select name="days" class="form-control" style="width:200px;">
+        <option value="">-- Select Days --</option>
+        <option value="-1">Expired</option>
+        <option value="7">Next 7 Days</option>
+        <option value="15">Next 15 Days</option>
+        <option value="30">Next 30 Days</option>
+        <option value="45">Next 45 Days</option>
+        <option value="60">Next 60 Days</option>
+        <option value="90">Next 90 Days</option>
+    </select>
+
+
+    <button type="submit" class="btn btn-primary">Filter</button>
+</form>
+
+<br />
+
+<table class="table table-bordered table-striped">
+    <thead>
+        <tr>
+            <th>ID No</th>
+            <th>Student</th>
+            <th>Father</th>
+            <th>Course</th>
+            <th>Installment</th>
+            <th>Date</th>
+            <th>Debit</th>
+            <th>Credit</th>
+            <th>Pending</th>
+            <th>Mobile</th>
+            <th>Status</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.IDNo</td>
+                <td>@item.StudentName</td>
+                <td>@item.FatherName</td>
+                <td>@item.Course</td>
+                <td>@item.Installment</td>
+                <td>@item.Date</td>
+                <td>@item.Debit</td>
+                <td>@item.Credit</td>
+                <td style="color:red; font-weight:bold;">@item.Pending</td>
+                <td>@item.StudentMobileNo</td>
+                <td style="font-weight:bold;
+           color:@(
+               item.DisplayDate == "Today" ? "blue" :
+               item.DisplayDate == "Tomorrow" ? "green" :
+               item.DisplayDate == "Upcoming" ? "orange" :
+               item.DisplayDate == "Expired" ? "red" :
+               "black"
+           );">
+                    @item.DisplayDate
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

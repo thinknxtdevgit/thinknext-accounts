@@ -1,0 +1,285 @@
+﻿@model ThinknextSoft.Models.LedgerAdmissionViewModel
+
+@{
+    ViewData["Title"] = "Assign Batch Codes";
+    Layout = "~/Views/Shared/_LayoutCreditDebitFee.cshtml";
+}
+
+<style>
+    .readonly-input {
+        background-color: #f8f9fa;
+        pointer-events: none;
+    }
+</style>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">
+        @TempData["Success"]
+    </div>
+}
+
+<div class="form-section">
+
+    <!-- FILTER FORM -->
+    <form id="filterForm" class="row g-2 align-items-end mb-3">
+
+        <div class="col-md-1 d-none">
+            <input type="checkbox" id="All" /> ALL
+        </div>
+
+        <div class="col-md-3">
+            <label>Batch Code</label>
+            <select id="viewBatchCodeDropdown" class="form-control">
+                <option value="">-- Select Batch Code --</option>
+            </select>
+        </div>
+
+        <div class="col-md-3">
+            <label>Training Mode</label>
+            <select id="viewTrainingModeDropdown" class="form-control">
+                <option value="">-- Select Training Mode --</option>
+            </select>
+        </div>
+
+        <div class="col-md-3">
+            <label>Session</label>
+            <select id="viewGetSessionDropdown" class="form-control">
+                <option value="">-- Select Session --</option>
+            </select>
+        </div>
+
+        <div class="col-md-3">
+            <label>Course</label>
+            <select id="viewGetGetCourseDropdown" class="form-control">
+                <option value="">-- Select Course --</option>
+            </select>
+        </div>
+
+        <div class="col-md-3">
+            <label>Admission Start</label>
+            <input type="date" id="admissionStart" class="form-control">
+        </div>
+
+        <div class="col-md-3">
+            <label>Admission End</label>
+            <input type="date" id="admissionEnd" class="form-control">
+        </div>
+
+        <div class="col-md-3">
+            <label>Registration Start</label>
+            <input type="date" id="registrationStart" class="form-control">
+        </div>
+
+        <div class="col-md-3">
+            <label>Registration End</label>
+            <input type="date" id="registrationEnd" class="form-control">
+        </div>
+
+        <div class="col-md-3">
+            <button type="submit" class="btn btn-primary w-100">Filter</button>
+        </div>
+    </form>
+
+    <!-- TABLE -->
+    <div style="margin-bottom:15px; text-align:right;">
+        <input type="text" id="searchBox" class="form-control" style="width:300px; display:inline-block;" placeholder="Search here...">
+    </div>
+    <div class="table-responsive">
+        <table class="table table-bordered table-striped">
+            <thead class="table-dark">
+                <tr>
+                    <th>Student Name</th>
+                    <th>Batch Code</th>
+                    <th>Session</th>
+                    <th>Course</th>
+                    <th>Training Mode</th>
+                </tr>
+            </thead>
+            <tbody id="admissionsTableBody">
+                <tr>
+                    <td colspan="5" class="text-center text-muted">
+                        Please apply filters to view data
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- PAGINATION -->
+<div class="text-center mt-3">
+    <button id="prevPage" class="btn btn-sm btn-secondary">Prev</button>
+    <span id="pageInfo" class="mx-2"></span>
+    <button id="nextPage" class="btn btn-sm btn-secondary">Next</button>
+</div>
+@section Scripts {
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+    <script>
+     
+        let tableData = [];
+        let currentPage = 1;
+        let pageSize = 10;
+
+        $(document).ready(function () {
+
+            // Load dropdowns
+            loadDropdown('/MasterFilter/GetBatchCodes', '#viewBatchCodeDropdown');
+            loadDropdown('/MasterFilter/GetTraningmodes', '#viewTrainingModeDropdown');
+            loadDropdown('/MasterFilter/GetSession', '#viewGetSessionDropdown');
+            loadDropdown('/MasterFilter/GetCourse', '#viewGetGetCourseDropdown');
+
+            //  FIRST TIME PAGE LOAD → DB CALL
+            loadFromDatabase();
+
+            function loadDropdown(url, dropdownId) {
+                $.get(url, function (data) {
+                    $.each(data, function (i, value) {
+                        $(dropdownId).append(`<option value="${value}">${value}</option>`);
+                    });
+                });
+            }
+
+            // FILTER SUBMIT
+            $('#filterForm').submit(function (e) {
+                e.preventDefault();
+
+                // Agar ALL checked → fresh DB call
+                if ($('#All').is(':checked')) {
+                    loadFromDatabase();
+                    return;
+                }
+
+                // Agar data already loaded → client filter
+                if (tableData.length > 0) {
+                    applyClientSideFilter();
+                } else {
+                    loadFromDatabase();
+                }
+            });
+        });
+
+        //  CLIENT SIDE FILTER
+        function applyClientSideFilter() {
+
+            let filteredData = tableData.filter(x =>
+                (!$('#viewBatchCodeDropdown').val() || x.batchCode === $('#viewBatchCodeDropdown').val()) &&
+                (!$('#viewTrainingModeDropdown').val() || x.trainingMode === $('#viewTrainingModeDropdown').val()) &&
+                (!$('#viewGetSessionDropdown').val() || x.session === $('#viewGetSessionDropdown').val()) &&
+                (!$('#viewGetGetCourseDropdown').val() || x.course === $('#viewGetGetCourseDropdown').val())
+            );
+
+            renderTable(filteredData);
+            currentPage = 1;
+            paginateTable();
+        }
+
+        //  DATABASE FILTER (FIRST LOAD + ALL + EMPTY)
+        function loadFromDatabase() {
+
+            $.ajax({
+                url: '/MasterFilter/GetAdmissionsAjax',
+                type: 'GET',
+                data: {
+                    batchCode: $('#viewBatchCodeDropdown').val(),
+                    trainingMode: $('#viewTrainingModeDropdown').val(),
+                    session: $('#viewGetSessionDropdown').val(),
+                    course: $('#viewGetGetCourseDropdown').val(),
+                    admissionStart: $('#admissionStart').val(),
+                    admissionEnd: $('#admissionEnd').val(),
+                    registrationStart: $('#registrationStart').val(),
+                    registrationEnd: $('#registrationEnd').val()
+                },
+                success: function (data) {
+
+                    tableData = data; // cache
+                    renderTable(data);
+                    currentPage = 1;
+                    paginateTable();
+                },
+                error: function () {
+                    alert('Error loading data');
+                }
+            });
+        }
+        $('#searchBox').on('keyup', function () {
+            let value = $(this).val().toLowerCase();
+            currentPage = 1;
+
+            let filteredData = tableData.filter(x =>
+                (x.studentName && x.studentName.toLowerCase().includes(value)) ||
+                (x.batchCode && x.batchCode.toLowerCase().includes(value)) ||
+                (x.session && x.session.toLowerCase().includes(value)) ||
+                (x.course && x.course.toLowerCase().includes(value)) ||
+                (x.trainingMode && x.trainingMode.toLowerCase().includes(value))
+            );
+
+            renderTable(filteredData);
+            paginateTable();
+        });
+
+        //  RENDER TABLE
+        function renderTable(data) {
+
+            let rows = '';
+
+            if (!data || data.length === 0) {
+                rows = `
+                        <tr>
+                            <td colspan="5" class="text-center">No records found</td>
+                        </tr>`;
+            } else {
+                $.each(data, function (i, admission) {
+                    rows += `
+                            <tr>
+                                <td>${admission.studentName ?? ''}</td>
+                                <td>${admission.batchCode ?? ''}</td>
+                                <td>${admission.session ?? ''}</td>
+                                <td>${admission.course ?? ''}</td>
+                                <td>${admission.trainingMode ?? ''}</td>
+                            </tr>`;
+                });
+            }
+
+            $('#admissionsTableBody').html(rows);
+        }
+
+        // PAGINATION
+        function paginateTable() {
+
+            let rows = $('#admissionsTableBody tr');
+            let totalPages = Math.ceil(rows.length / pageSize);
+
+            rows.hide();
+
+            let start = (currentPage - 1) * pageSize;
+            let end = start + pageSize;
+
+            rows.slice(start, end).show();
+
+            $('#pageInfo').text(`Page ${currentPage} of ${totalPages}`);
+
+            $('#prevPage').prop('disabled', currentPage === 1);
+            $('#nextPage').prop('disabled', currentPage === totalPages);
+        }
+
+        $('#prevPage').click(function () {
+            if (currentPage > 1) {
+                currentPage--;
+                paginateTable();
+            }
+        });
+
+        $('#nextPage').click(function () {
+            let totalPages = Math.ceil($('#admissionsTableBody tr').length / pageSize);
+            if (currentPage < totalPages) {
+                currentPage++;
+                paginateTable();
+            }
+        });
+
+    </script>
+}
+

@@ -1,0 +1,30 @@
+﻿@{
+    Layout = "~/Views/Shared/_LayoutCreditDebitFee.cshtml";
+}
+
+<h2>Search Student Marks by Class and Roll No</h2>
+
+<form asp-action="Search" method="post">
+    <div class="form-group">
+        <label>Select Class</label>
+        <select id="classDropdown" name="classId" class="form-control" required>
+            <option value="">-- Select Class --</option>
+            @foreach (var cls in ViewBag.Classes)
+            {
+                <option value="@cls.ClassId">@cls.ClassName</option>
+            }
+        </select>
+    </div>
+
+    <div class="form-group">
+        <label>Enter Roll No</label>
+        <input type="text" name="rollNo" class="form-control" placeholder="Enter Roll No" required />
+    </div>
+
+    <button type="submit" class="btn btn-primary">Search</button>
+</form>
+
+@if (ViewBag.Message != null)
+{
+    <p class="text-danger">@ViewBag.Message</p>
+}

@@ -1,0 +1,43 @@
+﻿@model ThinknextSoft.Models.InstallmentStatusResult
+
+@{
+    ViewData["Title"] = "All Installment Status";
+}
+
+<h2 class="mb-3">All Installment Status</h2>
+
+@if (Model == null ||
+   (!Model.Expired.Any() && !Model.DueToday.Any() && !Model.DueTomorrow.Any()))
+{
+    <p>No data found.</p>
+}
+else
+{
+    <table class="table table-bordered table-sm">
+        <thead class="table-dark">
+            <tr>
+                <th>Installment</th>
+                <th>Debit</th>
+                <th>Pending</th>
+                <th>Credit</th>
+
+                <th>Date</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model.Expired.Concat(Model.DueToday).Concat(Model.DueTomorrow))
+            {
+                <tr class="@(item.Status == "Expired" ? "table-danger" :
+                             item.Status == "DueToday" ? "table-warning" : "table-success")">
+                    <td>@item.InstallmentName</td>
+                    <td>@item.Debit</td>
+                    <td>@item.Credit</td>
+                    <td>@item.Pending</td>
+                    <td>@item.DueDate</td>
+                    <td>@item.Status</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

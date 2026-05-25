@@ -1,0 +1,355 @@
+﻿@{
+    Layout = "~/Views/Shared/_LayoutCreditDebitFee.cshtml";
+    string role = Context.Session.GetString("UserRole") ?? "";
+}
+
+<style>
+    table, th, td {
+        border: 1px solid #ccc;
+        border-collapse: collapse;
+        padding: 7px;
+    }
+
+    #resultsTable {
+        font-weight: 500;
+    }
+
+    .card-box {
+        max-width: 600px;
+        margin: 20px auto;
+    }
+</style>
+
+<h2 class="text-center">Admission Search Portal</h2>
+
+<!-- ================= NORMAL USERS ================= -->
+@if (role != "EmailViewer")
+{
+    <form class="text-center mt-3">
+        <input type="text"
+               id="searchValue"
+               class="form-control d-inline-block w-25"
+               placeholder="Search..." />
+
+        <select id="searchColumn"
+                class="form-control d-inline-block w-25">
+
+            <option value="Session">Session</option>
+            <option value="StudentName">Student Name</option>
+            <option value="FatherName">Father Name</option>
+            <option value="StudentMobileNo">Student Mobile</option>
+            <option value="FatherMobileNo">Father Mobile</option>
+            <option value="Course">Course</option>
+            <option value="Qualification">Qualification</option>
+            <option value="CollegeName">College Name</option>
+            <option value="StudentCollegeName">Student College Name</option>
+            <option value="TrainingMode">Training Mode</option>
+            <option value="TrainingBatch">Training Batch</option>
+            <option value="BatchCode">Batch Code</option>
+            <option value="EmailID">Email ID</option>
+
+        </select>
+
+        <button type="button"
+                id="searchBtn"
+                class="btn btn-primary">
+            Search
+        </button>
+    </form>
+
+    <div class="mt-3 text-end">
+        <input type="text"
+               id="searchBox"
+               class="form-control w-25 d-inline-block"
+               placeholder="Filter..." />
+    </div>
+
+    <table class="table table-bordered mt-3" id="resultsTable">
+
+        <thead class="table-dark">
+            <tr>
+                <th>Session</th>
+                <th>IDNo</th>
+                <th>Student Name</th>
+                <th>Father Name</th>
+                <th>College</th>
+                <th>Course</th>
+                <th>Mode</th>
+                <th>Batch</th>
+                <th>Email</th>
+            </tr>
+        </thead>
+
+        <tbody></tbody>
+
+    </table>
+
+    <div class="text-center mt-2">
+        <button id="prevBtn" class="btn btn-secondary">Prev</button>
+
+        <span id="pageInfo"></span>
+
+        <button id="nextBtn" class="btn btn-secondary">Next</button>
+    </div>
+}
+
+<!-- ================= EMAIL VIEWER ONLY ================= -->
+@if (role == "EmailViewer")
+{
+    <div class="card card-box p-3 shadow">
+
+        <h4>Fee Search (Email Viewer)</h4>
+
+        <input type="email"
+               id="emailInput"
+               class="form-control"
+               placeholder="Enter Email" />
+
+        <button id="btnSearch"
+                class="btn btn-primary mt-2 w-100">
+            Search Fee
+        </button>
+
+        <hr />
+
+        <div id="resultBox" style="display:none;">
+
+            <p><b>ID No:</b> <span id="idno"></span></p>
+
+            <p><b>Name:</b> <span id="name"></span></p>
+
+            <p><b>Father Name:</b> <span id="fatherName"></span></p>
+
+            <p><b>Father Mobile:</b> <span id="fatherMobile"></span></p>
+
+            <p><b>Student Mobile:</b> <span id="studentMobile"></span></p>
+
+            <p><b>Course:</b> <span id="course"></span></p>
+
+            <p><b>Email:</b> <span id="email"></span></p>
+
+            <hr />
+
+            <p><b>Total Debit:</b> <span id="debit"></span></p>
+
+            <p><b>Total Credit:</b> <span id="credit"></span></p>
+
+            <p><b>Balance:</b> <span id="balance"></span></p>
+
+        </div>
+
+    </div>
+}
+
+@section Scripts {
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+    <!-- ================= EMAIL VIEWER SCRIPT ================= -->
+    @if (role == "EmailViewer")
+    {
+        <script>
+
+            $("#btnSearch").click(function () {
+
+                let email = $("#emailInput").val();
+
+                if (email == "") {
+                    alert("Please enter email");
+                    return;
+                }
+
+                $.ajax({
+
+                    url: "/Search/GetLedgerSummaryByEmail",
+
+                    type: "POST",
+
+                    data: {
+                        emailId: email
+                    },
+
+                    success: function (res) {
+
+                        console.log(res);
+
+                        if (!res.success) {
+
+                            alert(res.message);
+                            $("#resultBox").hide();
+
+                            return;
+                        }
+
+                        $("#resultBox").show();
+
+                        $("#idno").text(res.data.idNo);
+
+                        $("#name").text(res.data.studentName);
+
+                        $("#fatherName").text(res.data.fatherName);
+
+                        $("#fatherMobile").text(res.data.fatherMobileNo);
+
+                        $("#studentMobile").text(res.data.studentMobileNo);
+
+                        $("#course").text(res.data.course);
+
+                        $("#email").text(res.data.emailId);
+
+                        $("#debit").text(res.data.totalDebit);
+
+                        $("#credit").text(res.data.totalCredit);
+
+                        $("#balance").text(res.data.balance);
+                    },
+
+                    error: function () {
+
+                        alert("Something went wrong");
+
+                    }
+
+                });
+
+            });
+
+        </script>
+    }
+
+    <!-- ================= NORMAL USER SCRIPT ================= -->
+    @if (role != "EmailViewer")
+    {
+        <script>
+
+            let allRows = [];
+            let filteredRows = [];
+            let currentPage = 1;
+            let rowsPerPage = 10;
+
+            function renderTable() {
+
+                let tbody = $("#resultsTable tbody");
+
+                tbody.empty();
+
+                let start = (currentPage - 1) * rowsPerPage;
+
+                let end = start + rowsPerPage;
+
+                filteredRows.slice(start, end).forEach(r => tbody.append(r));
+
+                $("#pageInfo").text(
+                    `Page ${currentPage} / ${Math.ceil(filteredRows.length / rowsPerPage)}`
+                );
+            }
+
+            $("#searchBtn").click(function () {
+
+                $.ajax({
+
+                    url: "/Search/Searchall",
+
+                    type: "POST",
+
+                    data: {
+
+                        searchColumn: $("#searchColumn").val(),
+
+                        searchValue: $("#searchValue").val()
+
+                    },
+
+                    success: function (res) {
+
+                        let tbody = $("#resultsTable tbody");
+
+                        tbody.empty();
+
+                        if (res.success && res.data.length > 0) {
+
+                            res.data.forEach(a => {
+
+                                tbody.append(`
+                                                <tr>
+                                                    <td>${a.session}</td>
+                                                    <td>${a.idNo}</td>
+                                                    <td>${a.studentName}</td>
+                                                    <td>${a.fatherName}</td>
+                                                    <td>${a.studentCollegeName}</td>
+                                                    <td>${a.course}</td>
+                                                    <td>${a.trainingMode}</td>
+                                                    <td>${a.batchCode}</td>
+                                                    <td>${a.emailId}</td>
+                                                </tr>
+                                            `);
+
+                            });
+
+                            allRows = $("#resultsTable tbody tr").toArray();
+
+                            filteredRows = allRows;
+
+                            currentPage = 1;
+
+                            renderTable();
+
+                        }
+                        else {
+
+                            tbody.append(`
+                                            <tr>
+                                                <td colspan='9'>
+                                                    No records found
+                                                </td>
+                                            </tr>
+                                        `);
+
+                        }
+                    }
+
+                });
+
+            });
+
+            $("#searchBox").on("keyup", function () {
+
+                let val = $(this).val().toLowerCase();
+
+                filteredRows = allRows.filter(r =>
+                    $(r).text().toLowerCase().includes(val)
+                );
+
+                currentPage = 1;
+
+                renderTable();
+
+            });
+
+            $("#prevBtn").click(function () {
+
+                if (currentPage > 1) {
+
+                    currentPage--;
+
+                    renderTable();
+
+                }
+
+            });
+
+            $("#nextBtn").click(function () {
+
+                if (currentPage < Math.ceil(filteredRows.length / rowsPerPage)) {
+
+                    currentPage++;
+
+                    renderTable();
+
+                }
+
+            });
+
+        </script>
+    }
+}

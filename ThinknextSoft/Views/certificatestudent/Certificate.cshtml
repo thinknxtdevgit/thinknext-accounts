@@ -1,0 +1,398 @@
+﻿@{
+    Layout = "~/Views/Shared/_LayoutCreditDebitFee.cshtml";
+    ViewData["Title"] = "Certificate Entry";
+}
+
+<!-- Google Web Fonts for Modern Look -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<style>
+    /* Main wrapper to hold everything and keep content center aligned */
+    .page-content-wrapper {
+        font-family: 'Poppins', sans-serif;
+        padding: 40px;
+        min-height: 100vh;
+        box-sizing: border-box;
+        display: flex;
+        align-items: center; /* Vertically Center */
+        justify-content: center; /* Horizontally Center */
+        position: relative;
+        overflow: hidden;
+        background-color: #f4f7fa;
+    }
+
+        /* Top Right Dark Blue Abstract Curve */
+        .page-content-wrapper::before {
+            content: "";
+            position: absolute;
+            top: -120px;
+            right: -80px;
+            width: 500px;
+            height: 500px;
+            background: linear-gradient(135deg, #1d4ed8 0%, #0f172a 100%);
+            border-radius: 50%;
+            z-index: 1;
+            opacity: 0.95;
+            box-shadow: -10px 10px 30px rgba(15, 23, 42, 0.25);
+        }
+
+        /* Bottom Left Cyan/Blue Soft Curve */
+        .page-content-wrapper::after {
+            content: "";
+            position: absolute;
+            bottom: -150px;
+            left: -100px;
+            width: 500px;
+            height: 500px;
+            background: linear-gradient(45deg, #0284c7 0%, #2563eb 100%);
+            border-radius: 50%;
+            z-index: 1;
+            opacity: 0.9;
+            box-shadow: 10px -10px 30px rgba(37, 99, 235, 0.2);
+        }
+
+    /* Inner thin formal border line */
+    .certificate-border-line {
+        position: absolute;
+        top: 20px;
+        left: 20px;
+        right: 20px;
+        bottom: 20px;
+        border: 2px solid rgba(29, 78, 216, 0.06);
+        border-radius: 16px;
+        pointer-events: none;
+        z-index: 1;
+    }
+
+    /* Form Container - Center aligned and width adjusted for best proportion */
+    .form-container {
+        max-width: 800px;
+        width: 100%;
+        background: rgba(255, 255, 255, 0.95);
+        padding: 40px;
+        border-radius: 16px;
+        box-shadow: 0 20px 40px rgba(15, 23, 42, 0.08);
+        border: 1px solid rgba(255, 255, 255, 0.8);
+        box-sizing: border-box;
+        position: relative;
+        z-index: 2;
+        backdrop-filter: blur(10px);
+    }
+
+    .form-header {
+        margin-bottom: 30px;
+        border-bottom: 2px solid #edf2f7;
+        padding-bottom: 15px;
+    }
+
+        .form-header h3 {
+            margin: 0;
+            color: #1e293b;
+            font-weight: 600;
+            font-size: 24px;
+            letter-spacing: -0.5px;
+        }
+
+    .form-group {
+        margin-bottom: 22px;
+    }
+
+    .form-row {
+        display: flex;
+        gap: 24px;
+    }
+
+        .form-row .form-group {
+            flex: 1;
+        }
+
+    label {
+        display: block;
+        font-size: 14px;
+        font-weight: 500;
+        color: #475569;
+        margin-bottom: 8px;
+    }
+
+    input[type="text"],
+    input[type="date"],
+    select {
+        width: 100%;
+        padding: 12px 16px;
+        font-size: 14px;
+        color: #334155;
+        background-color: #fff;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        box-sizing: border-box;
+        transition: all 0.2s ease-in-out;
+    }
+
+        input[type="text"]:focus,
+        input[type="date"]:focus,
+        select:focus {
+            border-color: #2563eb;
+            outline: 0;
+            box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.15);
+            background-color: #fdfdfd;
+        }
+
+    .input-with-button {
+        display: flex;
+        gap: 12px;
+    }
+
+        .input-with-button input {
+            flex: 1;
+        }
+
+    button {
+        font-family: 'Poppins', sans-serif;
+        font-size: 14px;
+        font-weight: 500;
+        border-radius: 8px;
+        border: none;
+        cursor: pointer;
+        transition: all 0.15s ease-in-out;
+    }
+
+    #btnGenerate {
+        background-color: #eff6ff;
+        color: #2563eb;
+        border: 1px solid #bfdbfe;
+        padding: 0 22px;
+        white-space: nowrap;
+    }
+
+        #btnGenerate:hover {
+            background-color: #dbeafe;
+            color: #1d4ed8;
+        }
+
+    #btnSubmit {
+        background-color: #1d4ed8;
+        color: white;
+        padding: 13px 24px;
+        font-size: 15px;
+        width: 100%;
+        margin-top: 10px;
+        box-shadow: 0 4px 14px rgba(29, 78, 216, 0.3);
+        font-weight: 600;
+    }
+
+        #btnSubmit:hover {
+            background-color: #1e40af;
+            transform: translateY(-1px);
+        }
+
+        #btnSubmit:active {
+            transform: translateY(0);
+        }
+
+    #msg {
+        margin-top: 15px;
+        font-size: 14px;
+        font-weight: 500;
+        text-align: center;
+    }
+</style>
+
+<div class="page-content-wrapper">
+    <div class="certificate-border-line"></div>
+
+    <div class="form-container">
+        <div class="form-header">
+            <h3>Student Certificate Entry</h3>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label>Mode Of Training</label>
+                <select id="ddlModeOfTraining">
+                    <option value="Select">Select</option>
+                    <option value="Online">Online</option>
+                    <option value="Offline">Offline</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Id No</label>
+                <input type="text" id="txtIdno" placeholder="Enter ID Number" />
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label>Certificate ID</label>
+            <div class="input-with-button">
+                <input type="text" id="txtCertificateId" placeholder="Generate or enter Certificate ID" />
+                <button type="button" id="btnGenerate">Generate ID</button>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label>Student Name</label>
+                <input type="text" id="txtStudentName" placeholder="Enter full name" />
+            </div>
+
+            <div class="form-group" id="fatherDiv">
+                <label>Father Name</label>
+                <input type="text" id="txtFatherName" placeholder="Enter father's name" />
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label>Project Name</label>
+            <input type="text" id="txtProjectName" placeholder="Enter project title" />
+        </div>
+
+        <div class="form-row">
+            <div class="form-group" id="fromDiv">
+                <label>Training From</label>
+                <input type="date" id="txtTrainingFrom" />
+            </div>
+
+            <div class="form-group">
+                <label id="lblTo">Training To</label>
+                <input type="date" id="txtTrainingTo" />
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label>Course Name</label>
+            <input type="text" id="txtCourse" placeholder="Enter course name" />
+        </div>
+
+        <button type="button" id="btnSubmit">Submit Entry</button>
+
+        <p id="msg"></p>
+    </div>
+</div>
+
+<script>
+    $(document).ready(function () {
+
+        // ================= MODE CHANGE =================
+        $("#ddlModeOfTraining").change(function () {
+            var mode = $(this).val();
+
+            if (mode == "Online") {
+                $("#fatherDiv").hide();
+                $("#fromDiv").hide();
+                $("#lblTo").text("Date Of Issue");
+            }
+            else {
+                $("#fatherDiv").show();
+                $("#fromDiv").show();
+                $("#lblTo").text("Training To");
+            }
+        });
+
+        // ================= GENERATE ID =================
+        $("#btnGenerate").click(function () {
+            $.ajax({
+                url: "/api/CertificateStudent/generateid",
+                type: "GET",
+                success: function (res) {
+                    $("#txtCertificateId").val(res);
+                },
+                error: function () {
+                    $("#msg").css("color", "#ef4444").text("Error generating ID");
+                }
+            });
+        });
+
+        // ================= SAVE =================
+        $("#btnSubmit").click(function () {
+
+            function formatDate(dateString) {
+
+                if (!dateString) return "";
+
+                let date = new Date(dateString);
+
+                let day = date.getDate();
+
+                let month = date.toLocaleString('default', { month: 'long' });
+
+                let year = date.getFullYear();
+
+                // Ordinal suffix
+                let suffix = "th";
+
+                if (day == 1 || day == 21 || day == 31)
+                    suffix = "st";
+                else if (day == 2 || day == 22)
+                    suffix = "nd";
+                else if (day == 3 || day == 23)
+                    suffix = "rd";
+
+                return day + suffix + " " + month + " " + year;
+            }
+
+            var model = {
+
+                Idno: $("#txtIdno").val(),
+
+                ModeOFTraining: $("#ddlModeOfTraining").val(),
+
+                CertificateId: $("#txtCertificateId").val(),
+
+                StudentName: $("#txtStudentName").val(),
+
+                FatherName: $("#txtFatherName").val(),
+
+                ProjectName: $("#txtProjectName").val(),
+
+                TrainingFrom: formatDate($("#txtTrainingFrom").val()),
+
+                TrainingTo: formatDate($("#txtTrainingTo").val()),
+
+                Course: $("#txtCourse").val()
+            };
+
+            $.ajax({
+
+                url: "/api/CertificateStudent/save",
+
+                type: "POST",
+
+                contentType: "application/json",
+
+                data: JSON.stringify(model),
+
+                success: function (res) {
+
+                    $("#msg")
+                        .css("color", "#22c55e")
+                        .text(res.message);
+
+                    clearForm();
+                },
+
+                error: function (xhr) {
+
+                    $("#msg")
+                        .css("color", "#ef4444")
+                        .text(xhr.responseText);
+                }
+            });
+        });
+        // ================= CLEAR =================
+        function clearForm() {
+            $("#txtIdno").val("");
+            $("#txtCertificateId").val("");
+            $("#txtStudentName").val("");
+            $("#txtFatherName").val("");
+            $("#txtProjectName").val("");
+            $("#txtTrainingFrom").val("");
+            $("#txtTrainingTo").val("");
+            $("#txtCourse").val("");
+            $("#ddlModeOfTraining").val("Select").trigger('change');
+        }
+    });
+</script>

@@ -1,0 +1,20 @@
+﻿@model IEnumerable<ThinknextSoft.Models.Classess>
+
+@{
+    Layout = "~/Views/Shared/_LayoutCreditDebitFee.cshtml";
+}
+
+<h2>Classes</h2>
+<a href="/Class/Create">Add New Class</a>
+
+<table class="table">
+    <tr>
+        <th>Class Name</th>
+    </tr>
+    @foreach (var item in Model)
+    {
+        <tr>
+            <td>@item.ClassName</td>
+        </tr>
+    }
+</table>

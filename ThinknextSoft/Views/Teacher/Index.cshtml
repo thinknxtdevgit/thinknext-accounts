@@ -1,0 +1,21 @@
+﻿@model IEnumerable<ThinknextSoft.Models.Teacher>
+
+@{
+    Layout = "~/Views/Shared/_LayoutCreditDebitFee.cshtml";
+}
+
+<h2>Teachers List</h2>
+
+<table class="table table-bordered">
+    <tr>
+        <th>Teacher Name</th>
+    </tr>
+    @foreach (var teacher in Model)
+    {
+        <tr>
+            <td>@teacher.TeacherName</td>
+        </tr>
+    }
+</table>
+
+<a href="@Url.Action("Create")" class="btn btn-primary">Add New Teacher</a>

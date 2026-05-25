@@ -1,0 +1,51 @@
+﻿@model IEnumerable<ThinknextSoft.Models.Attendance>
+
+@{
+    Layout = "~/Views/Shared/_LayoutCreditDebitFee.cshtml";
+}
+
+<h2>Attendance List</h2>
+
+<form method="get" asp-action="Index" class="form-inline mb-3">
+
+    <div class="form-group mr-2">
+        <label>Select Class:</label>
+        <select name="classId" class="form-control" onchange="this.form.submit();">
+            <option value="">-- Select Class --</option>
+            @foreach (var cls in (SelectList)ViewBag.Classes)
+            {
+                <option value="@cls.Value" selected="@(ViewBag.SelectedClassId != null && ViewBag.SelectedClassId.ToString() == cls.Value ? "selected" : null)">
+                    @cls.Text
+                </option>
+            }
+        </select>
+    </div>
+
+    <div class="form-group mr-2">
+        <label>Date:</label>
+        <input type="date" name="date" value="@ViewBag.SelectedDate" class="form-control ml-2" onchange="this.form.submit();" />
+    </div>
+
+</form>
+
+<table class="table table-bordered table-striped">
+    <thead>
+        <tr>
+            <th>Student Name</th>
+            <th>Class</th>
+            <th>Date</th>
+            <th>Status</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var attendance in Model)
+        {
+            <tr>
+                <td>@attendance.Student.StudentName</td>
+                <td>@attendance.Student.Class.ClassName</td>
+                <td>@attendance.Date.ToString("yyyy-MM-dd")</td>
+                <td>@(attendance.IsPresent ? "Present" : "Absent")</td>
+            </tr>
+        }
+    </tbody>
+</table>

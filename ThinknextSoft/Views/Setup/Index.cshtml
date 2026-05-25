@@ -1,0 +1,18 @@
+﻿@{
+    ViewData["Title"] = "System Authorization";
+}
+<div class="container mt-5">
+    <h3>Authorize Your System</h3>
+    <form method="post" action="/setup/validate">
+        <div class="form-group">
+            <label>Machine Name</label>
+            <input type="text" name="machineName" class="form-control" required />
+            <small>Run <b>hostname</b> in CMD to find your machine name.</small>
+        </div>
+        <div class="form-group mt-3">
+            <label>Access Token</label>
+            <input type="password" name="token" class="form-control" required />
+        </div>
+        <button type="submit" class="btn btn-primary mt-3">Authorize</button>
+    </form>
+</div>

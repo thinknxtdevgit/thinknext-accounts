@@ -1,0 +1,174 @@
+﻿@{
+    ViewData["Title"] = "Login";
+}
+
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet" />
+
+<style>
+    .container {
+        max-width: 400px!important;
+        padding: 0 !important;
+        margin: 0 !important;
+    }
+    html, body {
+        margin: 0;
+        padding: 0;
+        height: 100%;
+        width: 100%;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+        background: linear-gradient(135deg, #1d2b64, #f8cdda);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .login-container {
+        backdrop-filter: blur(12px);
+        background: rgba(255, 255, 255, 0.12);
+        border-radius: 20px;
+        padding: 45px 40px;
+        max-width: 400px;
+        width: 100%;
+        color: #fff;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        animation: fadeIn 0.6s ease-in-out;
+    }
+
+    @@keyframes fadeIn {
+        0%
+
+    {
+        transform: scale(0.95);
+        opacity: 0;
+    }
+
+    100% {
+        transform: scale(1);
+        opacity: 1;
+    }
+
+    }
+
+    .login-container h2 {
+        text-align: center;
+        margin-bottom: 30px;
+        font-size: 28px;
+        font-weight: 700;
+        letter-spacing: 1px;
+        color: #ffffff;
+    }
+
+    .input-group {
+        position: relative;
+        margin-bottom: 28px;
+    }
+
+        .input-group input {
+            width: 100%;
+            padding: 13px 45px 13px 15px;
+            border-radius: 12px;
+            border: none;
+            font-size: 16px;
+            background-color: rgba(255, 255, 255, 0.1);
+            color: #fff;
+            outline: none;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            transition: all 0.3s ease;
+        }
+
+            .input-group input:focus {
+                background-color: rgba(255, 255, 255, 0.2);
+                border-color: #00f2fe;
+            }
+
+        .input-group i {
+            position: absolute;
+            top: 50%;
+            right: 15px;
+            transform: translateY(-50%);
+            color: #ffffffcc;
+            font-size: 18px;
+        }
+
+    .remember-forgot {
+        display: flex;
+        justify-content: space-between;
+        font-size: 14px;
+        margin-bottom: 25px;
+    }
+
+        .remember-forgot label {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            color: #f1f1f1;
+        }
+
+        .remember-forgot a {
+            color: #fff;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+            .remember-forgot a:hover {
+                text-decoration: underline;
+            }
+
+    button {
+        width: 100%;
+        padding: 14px;
+        border-radius: 10px;
+        border: none;
+        background: linear-gradient(to right, #00f2fe, #4facfe);
+        color: #000;
+        font-weight: bold;
+        font-size: 16px;
+        cursor: pointer;
+        transition: background 0.3s ease;
+        box-shadow: 0 6px 20px rgba(0, 242, 254, 0.3);
+    }
+
+        button:hover {
+            background: linear-gradient(to right, #4facfe, #00f2fe);
+        }
+
+    .error-message {
+        margin-top: 18px;
+        color: #ffb3b3;
+        text-align: center;
+        font-weight: 600;
+    }
+</style>
+
+<div class="login-container">
+    <h2>Welcome Back</h2>
+
+    <form asp-action="Login" method="post">
+        <div class="input-group">
+            <input type="text" name="username" placeholder="Username" required />
+            <i class="fas fa-user"></i>
+        </div>
+
+        <div class="input-group">
+            <input type="password" name="password" placeholder="Password" required />
+            <i class="fas fa-lock"></i>
+        </div>
+
+        <div class="remember-forgot">
+            <label><input type="checkbox" name="rememberMe" /> Remember me</label>
+            <a asp-action="ForgotPassword" asp-controller="Home">Forgot Password?</a>
+        </div>
+
+        <button type="submit">Login</button>
+    </form>
+
+    @if (!string.IsNullOrEmpty(ViewBag.Message as string))
+    {
+        <p class="error-message">@ViewBag.Message</p>
+    }
+</div>
+<p style="display:none">New User? <a asp-action="Register" asp-controller="Home">Register Here</a></p>

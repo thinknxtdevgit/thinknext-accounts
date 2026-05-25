@@ -1,0 +1,211 @@
+﻿@model ThinknextSoft.Models.Enquiry
+
+@{
+    Layout = "~/Views/Shared/_LayoutCreditDebitFee.cshtml";
+    ViewBag.Title = "Update Enquiry (Counselor)";
+    var role = Context.Session.GetString("UserRole") ?? "";
+
+}
+<h2 class="text-center mb-4">Update Enquiry Details</h2>
+
+<form asp-action="Counselor" method="post">
+    <input type="hidden" asp-for="EnquiryNo" />
+    <div class="row">
+        <div class="col-md-6 mb-3">
+            <label asp-for="StudentName" class="form-label"></label>
+            <input asp-for="StudentName" class="form-control" />
+        </div>
+
+        <div class="col-md-6 mb-3">
+            <label asp-for="FatherName" class="form-label"></label>
+            <input asp-for="FatherName" class="form-control" />
+        </div>
+
+        <div class="col-md-6 mb-3">
+            <label asp-for="MobileNumber" class="form-label"></label>
+            <input asp-for="MobileNumber" class="form-control" />
+        </div>
+
+        <div class="col-md-6 mb-3">
+            <label asp-for="WhatsAppNumber" class="form-label"></label>
+            <input asp-for="WhatsAppNumber" class="form-control" />
+        </div>
+
+        <div class="col-md-6 mb-3">
+            <label asp-for="Email" class="form-label"></label>
+            <input asp-for="Email" class="form-control" />
+        </div>
+
+     
+
+        <div class="col-md-6 mb-3">
+            <label asp-for="CollegeName" class="form-label"></label>
+            <input asp-for="CollegeName" class="form-control" />
+        </div>
+
+        <div class="col-md-6 mb-3">
+            <label asp-for="Course" class="form-label"></label>
+            <input asp-for="Course" class="form-control" />
+        </div>
+
+        <div class="col-md-6 mb-3">
+            <label asp-for="Batch" class="form-label"></label>
+            <input asp-for="Batch" class="form-control" />
+        </div>
+
+        <div class="col-md-6 mb-3">
+            <label asp-for="TrainingDuration" class="form-label"></label>
+            <input asp-for="TrainingDuration" class="form-control" />
+        </div>
+
+        <!-- Training Type -->
+        <div class="col-md-6 mb-3">
+            <label asp-for="TrainingType" class="form-label"></label>
+            <select asp-for="TrainingType" class="form-select">
+                <option value="">-- Select Training Type --</option>
+                <option value="CSE/IT/ECE/Electrical">CSE/IT/ECE/Electrical</option>
+                <option value="Management">Management</option>
+                <option value="Mechanical/Civil">Mechanical/Civil</option>
+            </select>
+        </div>
+
+        <div class="col-md-6 mb-3">
+            <label for="CoursesInterestedIn" class="form-label">Courses Interested In</label>
+            <select id="CoursesInterestedIn" name="SelectedCourses" multiple class="form-select">
+                <option value="AI Machine Learning and Deep Learning">AI Machine Learning and Deep Learning</option>
+                <option value="Web Designing, Python, PHP, Java, Networking CCNA, C/C++, Android">Web Designing, Python, PHP, Java, Networking CCNA, C/C++, Android</option>
+                <option value="Software Testing">Software Testing</option>
+                <option value="MERN Stack">MERN Stack</option>
+                <option value="Digital Marketing">Digital Marketing</option>
+                <option value="Other">Other</option>
+            </select>
+            <input type="text" id="OtherCourse" name="OtherCourse"
+                   class="form-control mt-2"
+                   value="@ViewBag.OtherCourse"
+                   style="display:@(ViewBag.OtherCourse != null ? "block" : "none");" />
+
+
+
+        </div>
+
+        <div class="col-md-6 mb-3">
+            <label asp-for="Address" class="form-label"></label>
+            <input asp-for="Address" class="form-control" />
+        </div>
+
+        <!-- Category -->
+        <div class="col-md-6 mb-3">
+            <label asp-for="Category" class="form-label"></label>
+            <select asp-for="Category" class="form-select">
+                <option value="">-- Select Category --</option>
+                <option value="General">General</option>
+                <option value="SC/ST">SC/ST</option>
+            </select>
+        </div>
+
+        <!-- Education Background -->
+        <div class="col-md-6 mb-3">
+            <label asp-for="EduBackground" class="form-label"></label>
+            <select asp-for="EduBackground" class="form-select">
+                <option value="">-- Select Education Background --</option>
+                <option value="Polytechnic Diploma">Polytechnic Diploma</option>
+                <option value="10+2">10+2</option>
+                <option value="Not Applicable">Not Applicable</option>
+            </select>
+        </div>
+
+        <!-- Student Photo -->
+        <div class="col-md-6 mb-3">
+            <label class="form-label">Upload Student Photo</label>
+            <input type="file" name="StudentPhoto" class="form-control" accept="image/*" />
+        </div>
+    </div>
+
+
+    <div class="row mt-2">
+        <div class="col-md-6">
+            <label asp-for="CoursesOpted"></label>
+            <input asp-for="CoursesOpted" class="form-control" />
+        </div>
+        <div class="col-md-6">
+            <label>Amount To Pay:</label>
+
+            <input asp-for="Amount_To_Pay" class="form-control" type="text" />
+        </div>
+    </div>
+
+    <div class="row mt-2">
+        <div class="col-md-6">
+            <label asp-for="Feedback"></label>
+            <textarea asp-for="Feedback" class="form-control"></textarea>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="Counselor"></label>
+            <input asp-for="Counselor" class="form-control" />
+        </div>
+        <div class="col-md-6 mb-3">
+            <label asp-for="PursingStatus" class="form-label"></label>
+            <input asp-for="PursingStatus" class="form-control" />
+        </div>
+    </div>
+
+    <div class="row mt-2">
+        <div class="col-md-6">
+            <label asp-for="EnquiryHandledBy"></label>
+            <input asp-for="EnquiryHandledBy" class="form-control" />
+        </div>
+        <div class="col-md-6">
+            <label asp-for="DateOfAdmission"></label>
+            <input asp-for="DateOfAdmission" class="form-control" type="date" />
+        </div>
+    </div>
+
+    <div class="row mt-2">
+        <div class="col-md-6">
+            <label asp-for="Registration"></label>
+            <input asp-for="Registration" class="form-control" />
+        </div>
+    </div>
+
+    <div class="mt-4 text-center">
+        <button type="submit" class="btn btn-success">Update</button>
+        <a asp-action="List" class="btn btn-secondary">Back</a>
+    </div>
+</form>
+
+
+
+@section Scripts {
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+
+    <script>
+        $(document).ready(function () {
+            // Initialize Select2 once
+            $('#CoursesInterestedIn').select2({
+                placeholder: "Select one or more courses",
+                width: '100%'
+            });
+
+            // Pre-select values from the server
+            var selectedValues = @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(Model.SelectedCourses ?? new List<string>()));
+            $('#CoursesInterestedIn').val(selectedValues).trigger('change');
+
+            // Show textbox when "Other" is selected
+            $('#CoursesInterestedIn').on('change', function () {
+                if ($(this).val() && $(this).val().includes('Other')) {
+                    $('#OtherCourse').show().focus();
+                } else {
+                    $('#OtherCourse').hide().val('');
+                }
+            });
+
+            // Auto-show "Other" textbox if it's preselected
+            if (selectedValues.includes('Other')) {
+                $('#OtherCourse').show();
+            }
+        });
+    </script>
+}
+

@@ -1,0 +1,212 @@
+﻿@model ThinknextSoft.Models.LedgerAdmissionViewModel
+
+@{
+    ViewData["Title"] = "Account Status";
+}
+@{
+    Layout = "~/Views/Shared/_LayoutCreditDebitFee.cshtml";
+}
+<style>
+    .form-row {
+        display: flex;
+        flex-wrap: nowrap; 
+        gap: 20px;
+        margin-bottom: 20px;
+    }
+
+        .form-row > div {
+            flex: 1 1 0;
+            display: flex;
+            flex-direction: column;
+        }
+
+    label {
+        font-weight: bold;
+        margin-bottom: 5px;
+    }
+
+    input, select {
+        padding: 6px;
+    }
+</style>
+
+<h4 style="text-align:center">Account Status</h4>
+<div class="row mb-3">
+    <div class="col-md-4">
+        <form asp-action="Find" method="post" class="d-flex align-items-end">
+            <div class="flex-grow-1 me-2">
+                <label asp-for="Ledger.IDNo" class="form-label">ID No</label>
+                <input asp-for="Ledger.IDNo" class="form-control" />
+            </div>
+            <div>
+                <button type="submit" class="btn btn-primary btn-sm">Find</button>
+            </div>
+        </form>
+    </div>
+    </div>
+@* <p><strong>Selected Gender: </strong> @Model?.Admission?.Sex</p> *@
+<form asp-action="AdmissionForm" method="post">
+
+    <div class="form-row">
+        <div>
+            <label>Session:</label><input asp-for="Admission.Session" />
+         
+        </div>
+        <div>
+            <label>Company Name:</label>  <input asp-for="Admission.CollegeName" />
+        </div>
+        <div>
+            <label>Student Address:</label>
+            <input asp-for="Admission.CorrespondanceAddress" />
+        </div>
+    </div>
+    <div class="form-row">
+        <div>
+            <label>Qualification:</label>
+         
+            <input asp-for="Admission.Qualification"  />
+        </div>
+        <div>
+            <label>Duration:</label>
+            <input asp-for="Admission.TrainingBatch" id="TrainingType" />
+        </div>
+        <div>
+            <label>Course:</label>   <input asp-for="Admission.Course" />
+        
+        </div>
+    </div>
+
+    <div class="form-row">
+        <div>
+            <label>Batch</label> <input asp-for="Admission.Batch" />
+   
+
+        </div>
+        <div>
+            <label>Student Name:</label>
+            <input asp-for="Admission.StudentName" />
+        </div>
+        <div>
+            <label>Father Name:</label>
+            <input asp-for="Admission.FatherName" />
+        </div>
+    </div>
+
+    <div class="form-row">
+        <div>
+            <label>Father Mobile No:</label>
+            <input asp-for="Admission.FatherMobileNo" />
+        </div>
+        <div>
+            
+            <label>Gender:</label>
+            <div class="radio-group">
+                <input type="radio" asp-for="Admission.Gender" value="Male" /> Male
+                <input type="radio" asp-for="Admission.Gender" value="Female" /> Female
+            </div>
+        </div>
+        
+    </div>
+  
+    <div class="form-row">
+        <div>
+            <label>Student Mobile No:</label>
+            <input asp-for="Admission.StudentMobileNo" />
+        </div>
+        <div>
+            <label>Mother Mobile No:</label>
+            <input asp-for="Admission.MotherMobileNo" />
+        </div>
+        <div>
+            <label>Student Status:</label>
+            <input asp-for="Admission.StudentStatus" />
+        </div>
+    </div>
+
+</form>
+
+
+@if (Model.FeeHistory != null && Model.FeeHistory.Any())
+{
+    decimal runningBalance = 0;
+    decimal totalDebit = 0;
+    decimal totalCredit = 0;
+
+    var firstDebit = Model.FeeHistory.FirstOrDefault(x => (x.Debit ?? 0) > 0);
+    var restData = Model.FeeHistory.Where(x => x != firstDebit).ToList();
+
+    <h4 class="mt-4">Fee History</h4>
+    <table class="table table-bordered">
+        <thead class="table-dark">
+            <tr>
+                <th>Date</th>
+                <th>Particulars</th>
+                <th>Debit</th>
+                <th>Credit</th>
+                <th>Balance</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (firstDebit != null)
+            {
+                decimal debit = firstDebit.Debit ?? 0;
+                decimal credit = firstDebit.Credit ?? 0;
+                runningBalance += (debit - credit);
+                totalDebit += debit;
+                totalCredit += credit;
+
+                <tr>
+                    <td>@firstDebit.DateEntry?.ToString("dd/MM/yyyy")</td>
+                    <td>@firstDebit.Particulars</td>
+                    <td>@debit</td>
+                    <td>@credit</td>
+                    <td>@runningBalance</td>
+                </tr>
+            }
+
+            @foreach (var item in restData)
+            {
+                decimal debit = item.Debit ?? 0;
+                decimal credit = item.Credit ?? 0;
+                runningBalance += (debit - credit);
+                totalDebit += debit;
+                totalCredit += credit;
+
+                <tr>
+                    <td>@item.DateEntry?.ToString("dd/MM/yyyy")</td>
+                    <td>@item.Particulars</td>
+                    <td>@debit</td>
+                    <td>@credit</td>
+                    <td>@runningBalance</td>
+                </tr>
+            }
+
+            <tr class="fw-bold table-info text-end">
+                <td colspan="2" class="text-end">Total</td>
+                <td>@totalDebit</td>
+                <td>@totalCredit</td>
+                <td>@(totalDebit - totalCredit)</td>
+            </tr>
+        </tbody>
+    </table>
+
+
+
+
+
+
+
+
+        <div class="col-md-2 d-flex align-items-end">
+            <form asp-action="FindByIDno" method="post" target="_blank">
+                <input type="hidden" asp-for="Ledger.IDNo" />
+            <button type="submit" class="btn btn-success btn-sm">Show Pdf</button>
+            </form>
+        </div>
+    }
+@if (ViewBag.ShowReport == true)
+{
+    <script>
+        window.open('@Url.Action("Print", "Accountreport", new { idNo = ViewBag.IDNo })', '_blank');
+    </script>
+}

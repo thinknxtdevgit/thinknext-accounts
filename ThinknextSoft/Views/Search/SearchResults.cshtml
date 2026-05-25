@@ -1,0 +1,80 @@
+﻿@{
+    ViewData["Title"] = "Search Admissions";
+}
+
+<h2>Search Admissions</h2>
+
+<form id="searchForm">
+    <label for="searchValue">Search:</label>
+    <input type="text" id="searchValue" name="searchValue">
+
+    <label for="searchColumn">Column:</label>
+    <select id="searchColumn" name="searchColumn">
+        <option value="Session">Session</option>
+        <option value="StudentName">Student Name</option>
+        <option value="Course">Course</option>
+        <option value="AdmissionDate">Admission Date</option>
+        <option value="RigistationDate">Rigistation Date</option>
+        <option value="TrainingMode">Training Mode</option>
+        <option value="BatchCode">Batch Code</option>
+    </select>
+
+    <button type="button" id="searchBtn">Search</button>
+</form>
+
+<h3>Results:</h3>
+<table border="1" id="resultsTable">
+    <thead>
+        <tr>
+            <th>Session</th>
+            <th>Student Name</th>
+            <th>Course</th>
+            <th>Admission Date</th>
+            <th>Rigistation Date</th>
+            <th>Training Mode</th>
+            <th>Batch Code</th>
+        </tr>
+    </thead>
+    <tbody>
+        <!-- Results appear here -->
+    </tbody>
+</table>
+
+@section Scripts {
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script>
+        $(document).ready(function () {
+            $('#searchBtn').click(function () {
+                var searchValue = $('#searchValue').val();
+                var searchColumn = $('#searchColumn').val();
+
+                $.ajax({
+                    url: '@Url.Action("SearchResults", "Search")',
+                    type: 'POST',
+                    data: { searchColumn: searchColumn, searchValue: searchValue },
+                    success: function (response) {
+                        if (response.success) {
+                            var tbody = $('#resultsTable tbody');
+                            tbody.empty();
+                            if (response.data.length === 0) {
+                                tbody.append('<tr><td colspan="7">No records found</td></tr>');
+                            } else {
+                                $.each(response.data, function (index, admission) {
+                                    tbody.append('<tr>' +
+                                        '<td>' + admission.session + '</td>' +
+                                        '<td>' + admission.studentName + '</td>' +
+                                        '<td>' + admission.course + '</td>' +
+                                        '<td>' + new Date(admission.admissionDate).toLocaleDateString() + '</td>' +
+                                        '<td>' + new Date(admission.rigistationDate).toLocaleDateString() + '</td>' +
+                                        '<td>' + admission.trainingMode + '</td>' +
+                                        '<td>' + admission.batchCode + '</td>' +
+                                        '</tr>');
+                                });
+                            }
+                        }
+                    }
+                });
+            });
+        });
+    </script>
+}

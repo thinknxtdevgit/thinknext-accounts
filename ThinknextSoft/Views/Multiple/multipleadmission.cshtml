@@ -1,0 +1,925 @@
+﻿@model ThinknextSoft.Models.LedgerAdmissionViewModel
+
+@{
+    ViewData["Title"] = "Credit/Debit Fee";
+    Layout = "~/Views/Shared/_LayoutCreditDebitFee.cshtml";
+}
+
+
+<style>
+    body {
+        background-color: #f5f9fc;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    h2 {
+        text-align: center;
+        margin-bottom: 30px;
+        color: #2c3e50;
+        font-weight: 600;
+    }
+
+    .form-section {
+        background-color: #E6F7F7;
+        padding: 30px;
+        margin-bottom: 30px;
+        border-radius: 10px;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+    }
+
+  
+    label {
+        font-weight: 600;
+        color: #333;
+        font-size: 14px;
+   
+    }
+
+    .form-control {
+        border-radius: 6px;
+        height: 38px;
+        border: 1px solid #ccc;
+        transition: border-color 0.3s;
+        background-color: #fdfdfd;
+    }
+
+        .form-control:focus {
+            border-color: #3498db;
+            box-shadow: none;
+            background-color: #f0f8ff;
+        }
+
+    .btn-primary, .btn-success {
+        padding: 10px 20px;
+        font-size: 16px;
+        border-radius: 6px;
+    }
+
+    .btn-primary {
+        background-color: #3498db;
+        border: none;
+    }
+
+        .btn-primary:hover {
+            background-color: #2980b9;
+        }
+
+    .btn-success {
+        background-color: #27ae60;
+        border: none;
+    }
+
+        .btn-success:hover {
+            background-color: #1e8449;
+        }
+
+    .text-end {
+        text-align: right;
+    }
+
+    .payment-options label {
+        margin-right: 15px;
+        font-weight: 500;
+    }
+
+    @@media (max-width: 768px) {
+        .form-section {
+            padding: 20px;
+        }
+    }
+
+</style>
+
+<h2>Credit / Debit Fee</h2>
+
+
+<div class="form-section">
+    <form asp-action="Find" method="post" class="row g-2 align-items-end mb-3">
+
+        <div class="col-md-4">
+            <label asp-for="Ledger.IDNo" class="form-label">ID No</label>
+
+            <input asp-for="Ledger.IDNo" class="form-control" />
+
+        </div>
+
+        <div class="col-auto">
+            <button type="submit" class="btn btn-primary">Find</button>
+        </div>
+
+    </form>
+</div>
+
+
+<!-- MAIN FORM -->
+
+<form asp-action="btnSave" asp-controller="Multiple" method="post" >
+    <div class="row">
+        <!-- LEFT COLUMN: Admission Details -->
+        <div class="col-md-6">
+            <input type="hidden" asp-for="Ledger.IDNo" />
+            <input type="hidden" asp-for="Ledger.Session" />
+
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <label asp-for="Admission.StudentName"></label>
+                    <input asp-for="Admission.StudentName" class="form-control" />
+                </div>
+                <div class="col-md-6">
+                           
+                   
+                        <label asp-for="Admission.CollegeName"></label>
+                    <input asp-for="Admission.CollegeName" class="form-control" id="CollegeName" />
+                    
+
+                </div>
+
+                <div class="col-md-6 mt-3">
+                    <label>Subhead Name:</label>
+                    <div class="d-flex align-items-center">
+                        <select id="SubHead" asp-for="Admission.Head" class="form-select">
+                            <option value="">-- Select SubHead --</option>
+                            @if (ViewBag.subhead != null)
+                            {
+                                foreach (var s in ViewBag.subhead)
+                                {
+
+                                }
+                            }
+                        </select>
+                        <button type="button" class="btn btn-primary d-flex justify-content-center align-items-center"
+                                data-bs-toggle="modal" data-bs-target="#subheadModal"
+                                style="width: 54px; height: 23px; padding: 0; font-size: 20px; font-weight: bold; background: #e7e6e6; color: black; border: navajowhite; margin-left: 7px;">
+                            ⋯
+                        </button>
+                    </div>
+                </div>
+                <div class="col-md-6 mt-3">
+                        <label asp-for="Admission.Course"></label>
+                        <input asp-for="Admission.Course" class="form-control" />
+                    </div>
+                <div class="col-md-6 mt-3">
+                    <label asp-for="Admission.FatherName"></label>
+                    <input asp-for="Admission.FatherName" class="form-control" />
+                </div>
+                <div class="col-md-6 mt-3">
+                    <label asp-for="Admission.StudentMobileNo"></label>
+                    <input asp-for="Admission.StudentMobileNo" class="form-control" />
+                </div>
+                <div class="col-md-6 mt-3">
+                    <label asp-for="Admission.Gender"></label>
+                    <input asp-for="Admission.Gender" class="form-control" />
+                </div>
+                <div class="col-md-6 mt-3">
+                    <label asp-for="Admission.PermanentAddress"></label>
+                    <input asp-for="Admission.PermanentAddress" class="form-control" />
+                </div> <div class="col-md-6 mt-3">
+                    <label asp-for="Admission.Batch"></label>
+                    <input asp-for="Admission.Batch" class="form-control" />
+                </div>  
+                <div class="col-md-6 mt-3">
+                    <label>Fee Category:</label>    <input asp-for="Admission.FeeCategory" class="form-control" type="text" />
+                </div>
+
+              
+            </div>
+
+
+                <div>
+                
+                </div>
+
+           
+
+            <input type="hidden" asp-for="Admission.Session" />
+            <input type="hidden" asp-for="Admission.TrainingBatch" />
+
+            <div class="row mb-3">
+               
+            </div>
+
+           
+
+
+            <input type="hidden" asp-for="Ledger.IDNo" />
+
+        </div>
+
+        <!-- RIGHT COLUMN: Ledger & Instalment Details -->
+        <div class="col-md-6">
+            <!-- Payment Mode -->
+            <div class="mb-3">
+                <label>Mode Of Payment:</label><br />
+                <div class="d-flex flex-wrap gap-2">
+                    <label><input type="radio" asp-for="Ledger.ModeOfPayment" value="Cash" /> Cash</label>
+                    <label><input type="radio" asp-for="Ledger.ModeOfPayment" value="Cheque" /> Cheque</label>
+                    <label><input type="radio" asp-for="Ledger.ModeOfPayment" value="Draft" /> Draft</label>
+                    <label><input type="radio" asp-for="Ledger.ModeOfPayment" value="Bank Transfer" /> Bank Transfer</label>
+                    <label><input type="radio" asp-for="Ledger.ModeOfPayment" value="Paytm" /> Paytm</label>
+                    <label><input type="radio" asp-for="Ledger.ModeOfPayment" value="PayUMoney" /> PayUMoney</label>
+                </div>
+            </div>
+
+            <!-- Bank Details for Cheque/Draft -->
+            <div class="row mt-2" id="bankDetails">
+                <div class="col-md-6">
+                    <label asp-for="Ledger.ChequeDraftBank">Bank Name</label>
+                    <select asp-for="Ledger.ChequeDraftBank" asp-items="ViewBag.banknameall" class="form-control"></select>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="Ledger.ChequeDraftNo">Transaction Id / Cheque No:</label>
+                    <input asp-for="Ledger.ChequeDraftNo" class="form-control" />
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="Ledger.ChequeDraftDate">Date</label>
+                    <input asp-for="Ledger.ChequeDraftDate" type="date" class="form-control" />
+                </div>
+            </div>
+
+            <!-- Credit & Receipt Details -->
+            <div class="row mt-2">
+                <div class="col-md-6">
+                    <label asp-for="Ledger.OnAccountOf">On Account Of:</label>
+                    <input asp-for="Ledger.OnAccountOf" class="form-control" />
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="Ledger.ReceiptNo">Receipt No:</label>
+                    <input asp-for="Ledger.ReceiptNo" class="form-control" />
+                </div>  
+                <div class="col-md-6">
+                    <label asp-for="Admission.Session">Session:</label>
+                    <input asp-for="Admission.Session" class="form-control" />
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="Ledger.DateEntry">Entry Date:</label>
+                    <input asp-for="Ledger.DateEntry" type="date" class="form-control" value="@DateTime.Today.ToString("yyyy-MM-dd")" />
+                </div>
+            </div>
+
+            <div class="row mb-3">
+                <div class="col-md-6" style="display:none">
+                    <label asp-for="Ledger.Credit">Credit Amount:</label>
+                    <input asp-for="Ledger.Credit" class="form-control" type="text" />
+                </div>
+                
+
+                <div>
+                    <label>Semester:</label>
+                
+                    <select id="Semester" asp-for="Admission.TrainingBatch" asp-items="ViewBag.Semester" class="form-control"></select>
+                </div>  
+              
+            </div>
+
+            <!-- Pending Instalments -->
+            <h5 style="display:none">Pending Instalments</h5>
+
+            <input type="hidden" id="FeeDataJson" name="FeeDataJson" />
+
+        </div>
+    </div>
+    <div class="col-md-12">
+        <div id="feeSection" style="display:none;">
+            <!-- Fee Table -->
+            <table id="feeTable" class="table table-bordered mt-3">
+                <thead class="table-dark">
+                    <tr>
+                        <th style="width:25%;">Head</th>
+                        <th style="width:12%;">Credit</th>
+                        <th style="width:12%;">Debit</th>
+                        <th style="width:13%;">Balance Head-Wise</th>
+                        <th style="width:18%;">Concession</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @if (Model?.FeeHeadDto != null && Model.FeeHeadDto.Any())
+                    {
+                        for (int i = 0; i < Model.FeeHeadDto.Count; i++)
+                        {
+                            var fee = Model.FeeHeadDto[i];
+                            <tr data-subheadid="@fee.SubHeadID">
+                                <td>
+                                    <input type="hidden" name="FeeHeadDto[@i].Head" value="@fee.Head" />
+                                    @fee.Head
+                                </td>
+                                <td>
+                                    <input type="text" name="FeeHeadDto[@i].Credit" value="@fee.Credit" class="form-control text-end editable" />
+                                </td>
+                                <td>
+                                    <input type="text" name="FeeHeadDto[@i].Debit" value="@fee.Debit" class="form-control text-end editable" />
+                                </td>
+                                <td>
+                                    <input type="text" name="FeeHeadDto[@i].Balance" value="@fee.Balance" class="form-control text-end editable" />
+                                </td>
+                                <td>
+                                    <input type="text" name="FeeHeadDto[@i].Concession" value="@fee.Concession" class="form-control text-end editable" />
+                                </td>
+                                <td>
+                                    <input type="hidden" name="FeeHeadDto[@i].SubHeadID" value="@fee.SubHeadID" />
+                                </td>
+                            </tr>
+
+                        }
+                    }
+                    else
+                    {
+                        <tr><td colspan="6" class="text-center">No fee heads available.</td></tr>
+                    }
+                </tbody>
+
+              
+            </table>
+
+            <!-- Totals Display -->
+            <table class="table mt-3">
+                <thead>
+                    <tr class="text-center fw-normal">
+                        <th style="width:25%;"></th>
+                        <th style="width:12%;">
+                            <p style="float:inline-start; background: skyblue; padding: 10px; border-radius: 7px;">
+                                Total Credit: <span id="TotalCredit">@Model.FeeHeadDto?.Sum(f => f.Credit) ?? 0</span>
+                            </p>
+                        </th>
+                        <th style="width:12%;">
+                            <p style="float:inline-start; background: darkseagreen; padding: 10px; border-radius: 7px;">
+                                Total Debit: <span id="TotalDebit">@Model.FeeHeadDto?.Sum(f => f.Debit) ?? 0</span>
+                            </p>
+                        </th>
+                        <th style="width:13%;">
+                            <p style="float:inline-start; background: lightgoldenrodyellow; padding: 10px; border-radius: 7px;">
+                                Total Balance: <span id="TotalBalance">@Model.FeeHeadDto?.Sum(f => f.Balance) ?? 0</span>
+                            </p>
+                        </th>
+                        <th style="width:18%;">
+                            <p style="float:inline-start; background: peachpuff; padding: 10px; border-radius: 7px;">
+                                Total Concession: <span id="TotalConcession">@Model.FeeHeadDto?.Sum(f => f.Concession) ?? 0</span>
+                            </p>
+                        </th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="mt-3">
+        <button type="submit" class="btn btn-success" id="generatePdf">Save</button>
+
+
+    </div>
+    <div class="row mt-4">
+
+
+    </div>
+
+
+</form>
+
+
+
+
+    <div class="col-md-12">
+        @if (Model.FeeHistory != null && Model.FeeHistory.Any())
+        {
+            decimal runningBalance = 0;
+            decimal totalDebit = 0;
+            decimal totalCredit = 0;
+
+            var firstDebit = Model.FeeHistory.FirstOrDefault(x => (x.Debit ?? 0) > 0);
+            var restData = Model.FeeHistory.Where(x => x != firstDebit).ToList();
+
+           
+
+            <h4 class="mt-4">Fee History</h4>
+            <table class="table table-bordered" id="feeTableledger">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Date</th>
+                        <th>Particulars</th>
+                        <th>Debit</th>
+                        <th>Credit</th>
+                        <th class="d-none">Balance</th>
+                        <th class="d-none">Student</th>
+                        <th class="d-none">Course</th>
+                        <th class="d-none">Id/Registration</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (firstDebit != null)
+                    {
+                        decimal debit = firstDebit.Debit ?? 0;
+                        decimal credit = firstDebit.Credit ?? 0;
+                        runningBalance += (debit - credit);
+                        totalDebit += debit;
+                        totalCredit += credit;
+
+                        <tr>
+                            <td>@firstDebit.DateEntry?.ToString("dd/MM/yyyy")</td>
+                            <td>@firstDebit.Particulars</td>
+                            <td>@debit</td>
+                            <td>@credit</td>
+                            <td style="display:none">@runningBalance</td>
+                            <td style="display:none">@firstDebit.StudentName</td>
+                            <td style="display:none">@firstDebit.Course</td>
+                            <td style="display:none">@firstDebit.IDNo</td>
+                        </tr>
+                    }
+
+                    @foreach (var item in restData)
+                    {
+                        decimal debit = item.Debit ?? 0;
+                        decimal credit = item.Credit ?? 0;
+                        runningBalance += (debit - credit);
+                        totalDebit += debit;
+                        totalCredit += credit;
+
+                        <tr>
+                            <td>@item.DateEntry?.ToString("dd/MM/yyyy")</td>
+                            <td>@item.Particulars</td>
+                            <td>@debit</td>
+                            <td>@credit</td>
+                            <td style="display:none;">@runningBalance</td>
+                        </tr>
+                    }
+
+                    <tr class="fw-bold table-info text-end">
+                        <td colspan="2" class="text-end">Total:</td>
+                        <td style="text-align:left;">@totalDebit</td>
+                        <td style="text-align:left;">@totalCredit</td>
+                        <td class="d-none">@(totalDebit - totalCredit)</td>
+                    </tr>
+                </tbody>
+            </table>
+            <div class="row mb-3">
+                <div class="col-md-4">
+                    <div class="alert alert-info p-2 text-center">
+                        <strong>Total Debit:</strong> @Model.FeeHistory.Sum(x => x.Debit ?? 0)
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="alert alert-success p-2 text-center">
+                        <strong>Total Credit:</strong> @Model.FeeHistory.Sum(x => x.Credit ?? 0)
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="alert alert-warning p-2 text-center">
+                        <strong>Balance:</strong> @(Model.FeeHistory.Sum(x => (x.Credit ?? 0) - (x.Debit ?? 0)))
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-2">
+                    <form asp-action="FindByIDno" method="post" target="_blank">
+                        <input type="hidden" name="ledger.IDNo" value="@Model.Ledger.IDNo" />
+                        <button type="submit" class="btn btn-info btn-sm w-100">Show Pdf</button>
+                    </form>
+                </div>
+
+                <div class="col-md-2">
+                    <form asp-action="FindByIDnoforAdmit" method="post" target="_blank">
+                        <input type="hidden" asp-for="Ledger.IDNo" />
+                        <button type="submit" class="btn btn-success btn-sm w-100" id="generateAdmit">Admit</button>
+                    </form>
+                </div>
+            </div>
+        }
+    </div>
+
+
+</div>
+
+@* table1 ends 
+ *@
+<img id="companyLogo" src="/images/ThinkNEXT Systems Pvt. Ltd..jpg" style="display:none;" />
+
+
+<div class="modal fade" id="sessionModal" tabindex="-1" aria-labelledby="sessionModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <form id="sessionForm">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Add New Session</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="text" class="form-control" id="newSession" placeholder="Enter session" required />
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary">Save</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+<div class="modal fade" id="CompanynameModal" tabindex="-1" aria-labelledby="CompanynameModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <form id="companynameForm">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Add New Company Name</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="text" class="form-control" id="newcompanyname" placeholder="Enter Comapny Name" required />
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary">Save</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+<div class="modal fade" id="subheadModal" tabindex="-1" aria-labelledby="subheadModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <form id="subheadForm">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Add New SubHead Name</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="text" class="form-control" id="newsubhead" placeholder="Enter Company Name" required />
+                    <input type="text" class="form-control mt-3" id="newcompanynamehead" placeholder="Enter SubHead Name" required />
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary">Save</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+<input type="hidden" id="Ledger_IDNo" value="@Model.Ledger.IDNo" />
+<input type="hidden" id="Admission_CollegeName" value="@Model.Admission.CollegeName" />
+<input type="hidden" id="Admission_Course" value="@Model.Admission.Course" />
+<input type="hidden" id="Admission_Batch" value="@Model.Admission.Batch" />
+
+@* <select id="Semester" class="form-control">
+    <option value="">Select Semester</option>
+    @foreach (var s in ViewBag.Semester as List<SelectListItem>)
+    {
+        <option value="@s.Value">@s.Text</option>
+    }
+</select> *@
+<input type="hidden" id="Ledger_IDNo" value="@Model.Ledger?.IDNo ?? 0" />
+<input type="hidden" id="Admission_CollegeName" value="@Model.Admission.CollegeName" />
+<input type="hidden" id="Admission_FeeCategory" value="@Model.Admission.FeeCategory" />
+<input type="hidden" id="Admission_Course" value="@Model.Admission.Course" />
+<input type="hidden" id="Admission_Batch" value="@Model.Admission.Batch" />
+
+@* ends here  *@
+<script>
+    $("#Semester").change(function () {
+        var semester = $(this).val();
+        if (!semester) { $("#feeSection").hide(); return; }
+
+        var studentID = $("#Ledger_IDNo").val();
+        if (!studentID) { alert("Student ID missing!"); return; }
+
+        $.ajax({
+            url: '@Url.Action("SemesterFeeDetails", "Multiple")',
+            type: 'POST',
+            data: {
+                collegeName: $("#Admission_CollegeName").val(),
+                feeCategory: $("#Admission_FeeCategory").val(),
+                course: $("#Admission_Course").val(),
+                batch: $("#Admission_Batch").val(),
+                semester: semester,
+                studentID: studentID
+            },
+            success: function (response) {
+                var tbody = $("#feeTable tbody");
+                tbody.empty();
+
+                if (response.feeHeads.length > 0) {
+                    $.each(response.feeHeads, function (i, row) {
+                        tbody.append(
+
+                            "<tr>" +
+                            "<td>" + row.head + "</td>" +
+                            `<td contenteditable='true' class='editable' data-type='credit'>${row.credit}</td>` +
+                            `<td contenteditable='true' class='editable' data-type='debit'>${row.debit}</td>` +
+                            "<td>" + row.balanceHeadWise + "</td>" +
+                            `<td contenteditable='true' class='editable' data-type='concession'>${row.concession}</td>` +
+                            "</tr>"
+                        );
+                    });
+
+                    updateTotals();
+
+                    $("#feeSection").show();
+                } else {
+                    $("#feeSection").hide();
+                }
+            },
+            error: function (xhr, status, error) {
+                alert("Error fetching data: " + error);
+            }
+        });
+    });
+     function updateTotals() {
+                let totalCredit = 0, totalDebit = 0, totalBalance = 0, totalConcession = 0;
+
+                $("#feeTable tbody tr").each(function () {
+                    totalCredit += parseFloat($(this).find("input[name*='Credit']").val()) || 0;
+                    totalDebit += parseFloat($(this).find("input[name*='Debit']").val()) || 0;
+                    totalBalance += parseFloat($(this).find("input[name*='Balance']").val()) || 0;
+                    totalConcession += parseFloat($(this).find("input[name*='Concession']").val()) || 0;
+                });
+
+                $("#TotalCredit").text(totalCredit);
+                $("#TotalDebit").text(totalDebit);
+                $("#TotalBalance").text(totalBalance);
+                $("#TotalConcession").text(totalConcession);
+            }
+
+            $(document).on("input", ".editable", updateTotals);
+    $("form").on("submit", function () {
+        var data = [];
+
+        $("#feeTable tbody tr").each(function () {
+            var row = {
+                Head: $(this).find("td:eq(0)").text().trim(),
+                Credit: parseFloat($(this).find("td[data-type='credit']").text()) || 0,
+                Debit: parseFloat($(this).find("td[data-type='debit']").text()) || 0,
+                Balance: parseFloat($(this).find("td:eq(3)").text()) || 0,
+                Concession: parseFloat($(this).find("td[data-type='concession']").text()) || 0
+            };
+            data.push(row);
+        });
+
+        $("#FeeDataJson").val(JSON.stringify(data));
+    });
+
+</script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+@if (ViewBag.ShowReport == true)
+{
+    <script type="text/javascript">
+        alert("Record Saved Successfully.");
+        window.open('@Url.Action("PrintReceipt", "Report", new { transactionId = ViewBag.TransactionID })', '_blank');
+    </script>
+}
+
+@section Scripts {
+
+    <script>
+        $(document).ready(function () {
+           
+        });
+    </script>
+    <script>
+        $(document).ready(function () {
+            $("#CollegeName").change(function () {
+                var collegeName = $(this).val();
+
+                if (collegeName) {
+                    $.ajax({
+                        url: '/Multiple/GetSubHeads',
+                        type: 'GET',
+                        data: { collegeName: collegeName },
+                        success: function (data) {
+                            var subheadDropdown = $("#SubHead");
+                            subheadDropdown.empty();
+                            subheadDropdown.append('<option value="">-- Select SubHead --</option>');
+                            $.each(data, function (i, item) {
+                                subheadDropdown.append('<option value="' + item.head + '">' + item.head + '</option>');
+                            });
+                        }
+                    });
+                } else {
+                    $("#SubHead").empty();
+                    $("#SubHead").append('<option value="">-- Select SubHead --</option>');
+                }
+            });
+        });
+    </script>
+
+
+
+    <script>
+
+        $("#subheadForm").submit(function (e) {
+            e.preventDefault();
+            debugger;
+            var newsubhead = $("#newsubhead").val();
+            var newCompanyNamehead = $("#newcompanynamehead").val();
+
+            $.ajax({
+                url: '/Multiple/multipleSubhaed',
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify({
+                    Comapnayname: newCompanyNamehead,
+                    SubHead: newsubhead
+                }),
+                success: function (data) {
+                    if (data.success) {
+
+                        $('#subheadModal').modal('hide');
+
+
+                        var newOption = $("<option>")
+                            .val(newCompanyNamehead)
+                            .text(newCompanyNamehead);
+
+                        $('[name="CompanyName"]').append(newOption).val(newCompanyNamehead);
+
+                        alert(data.message);
+                    }
+                    else {
+                        alert(data.message);
+                    }
+                },
+                error: function () {
+                    alert("Error occurred");
+                }
+            });
+        });
+
+
+
+        $("#CompanynameModal").submit(function (e) {
+            e.preventDefault();
+
+            var newCompanyName = $("#newcompanyname").val();
+            console.log("CompanyName", newCompanyName);
+            alert("CompanyName", newCompanyName);
+            $.ajax({
+                url: '/Multiple/multipleCompanyname',
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify({ Comapnayname: newCompanyName }),
+                success: function (data) {
+                    if (data.success) {
+                        $('#CompanynameModal').modal('hide');
+                        var newOption = $("<option>").val(newCompanyName).text(newCompanyName);
+                        $('[name="CompanyName"]').append(newOption).val(newCompanyName);
+                        alert(data.message);
+                    } else {
+                        alert(data.message);
+                    }
+                },
+                error: function () {
+                    alert("Error occurred");
+                }
+            });
+        });
+
+        $("#sessionForm").submit(function (e) {
+            e.preventDefault();
+
+            var newSession = $("#newSession").val();
+            $.ajax({
+                url: '/Multiple/multipleadmission',
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify({ SessionName: newSession }),
+                success: function (data) {
+                    if (data.success) {
+                        $('#sessionModal').modal('hide');
+                        var newOption = $("<option>").val(newSession).text(newSession);
+                        $('[name="Session"]').append(newOption).val(newSession);
+                        alert(data.message);
+                    } else {
+                        alert(data.message);
+                    }
+                },
+                error: function () {
+                    alert("Error occurred");
+                }
+            });
+        });
+    </script>
+
+
+
+    <script>
+        $(document).ready(function () {
+
+
+            $("#btnAddRow").click(function () {
+                $("#installmentGrid").show();
+
+                var newRow = `
+                                                        <tr>
+                                                            <td><input type="text" name="InstallmentName" class="form-control" /></td>
+                                                                    <td><input type="text" name="PaidAmount" class="form-control" /></td>
+                                                            <td><input type="date" name="DueNextDate" class="form-control" /></td>
+                                                            <td>
+                                                                <button type="button" class="btn btn-danger btn-sm removeRow">-</button>
+                                                            </td>
+                                                        </tr>`;
+
+                $("#installmentTable tbody").append(newRow);
+            });
+
+
+            $(document).on("click", ".removeRow", function () {
+                $(this).closest("tr").remove();
+
+
+                if ($("#installmentTable tbody tr").length === 0) {
+                    $("#installmentGrid").hide();
+                }
+            });
+
+        });
+    </script>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            document.querySelectorAll(".paid-amount").forEach(function (input) {
+                input.addEventListener("input", function () {
+                    let row = input.closest("tr");
+                    let paid = row.querySelector(".installment-paid").value;
+                    let credit = input.value;
+
+                    if (paid === credit) {
+                        alert("This installment is already completed!");
+                        input.value = paid; // reset to original
+                        input.setAttribute("readonly", true);
+                    }
+                });
+            });
+        });
+    </script>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap4-multiselect/dist/css/bootstrap-multiselect.css" />
+
+
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap4-multiselect/dist/js/bootstrap-multiselect.min.js"></script>
+
+
+    <!-- Choices.js (ya bootstrap-multiselect) use karo checkbox dropdown banane ke liye -->
+    <link href="https://cdn.jsdelivr.net/npm/choices.js/public/assets/styles/choices.min.css" rel="stylesheet" />
+    <script src="https://cdn.jsdelivr.net/npm/choices.js/public/assets/scripts/choices.min.js"></script>
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/choices.js/public/assets/styles/choices.min.css" />
+    <script src="https://cdn.jsdelivr.net/npm/choices.js/public/assets/scripts/choices.min.js"></script>
+
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.25/jspdf.plugin.autotable.min.js"></script>
+    <input type="hidden" id="HiddenCreditAmount" value="@Model.CreditAmount" />
+
+
+
+
+
+    <script>
+        $(document).ready(function () {
+            function toggleFields() {
+                var mode = $('input[name="Ledger.ModeOfPayment"]:checked').val();
+                $('#transactionFields, #bankDetails, #cashDateField').addClass('d-none');
+
+                if (mode === 'Cash') {
+                    $('#cashDateField').removeClass('d-none');
+                } else if (mode === 'Cheque' || mode === 'Draft' || mode === 'Bank Transfer' || mode === 'Paytm' || mode === 'PayUMoney') {
+                    $('#transactionFields').removeClass('d-none');
+                    $('#bankDetails').removeClass('d-none');
+                }
+            }
+
+            $('input[name="Ledger.ModeOfPayment"]').on('change', toggleFields);
+            toggleFields();
+        });
+
+        window.onload = function () {
+            var dateFields = document.querySelectorAll('input[type="date"]');
+            var today = new Date().toISOString().split('T')[0];
+            dateFields.forEach(function (field) {
+                if (!field.value) {
+                    field.value = today;
+                }
+            });
+        }
+    </script>
+
+}

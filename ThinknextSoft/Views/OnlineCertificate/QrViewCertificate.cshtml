@@ -1,0 +1,366 @@
+﻿@{
+    Layout = "~/Views/Shared/_LayoutCreditDebitFee.cshtml";
+    ViewData["Title"] = "Day Book";
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Certificate</title>
+
+    <!-- jQuery -->
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+
+    <!-- html2canvas -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+    <!-- jsPDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+    <style>
+
+        body {
+            margin: 0;
+            padding: 0px !important;
+            background: #f5f5f5;
+            font-family: auto;
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+            position: relative;
+        }
+
+        .top-bar {
+            width: 1400px;
+            margin: auto auto 20px auto;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        #certificateId,
+        #referenceNo {
+            flex: 1;
+            padding: 12px;
+            font-size: 18px;
+            border: 1px solid #cbd5e1;
+            border-radius: 5px;
+            position: relative;
+        }
+
+        button {
+            padding: 12px 20px;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+            border-radius: 5px;
+            color: #fff;
+        }
+
+        #loadBtn {
+            background: #0f54bb;
+        }
+
+        #downloadPdf {
+            background: green;
+        }
+
+        .certificate-container {
+            display: none;
+            position: relative;
+            width: 1400px;
+            margin: auto;
+            background: #fff;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            margin-bottom: 50px;
+            position: relative;
+        }
+
+            .certificate-container img {
+                width: 100%;
+                display: block;
+                pointer-events: none;
+                -webkit-touch-callout: none;
+            }
+
+        /* Certificate ID */
+        #certificateIdText {
+            position: absolute;
+            top: 165px;
+            left: 912px;
+            width: 300px;
+            font-size: 27px;
+            color: #000;
+            line-height: 28px;
+            text-align: left;
+            font-weight: 700;
+        }
+
+        /* Reference Number */
+        #referenceText {
+            position: absolute;
+            top: 195px;
+            left: 912px;
+            width: 300px;
+            font-size: 27px;
+            color: #000;
+            line-height: 28px;
+            text-align: left;
+            font-family: 'Monotype Corsiva', "Lucida Calligraphy", cursive;
+        }
+
+        /* Student + Father Name */
+        #fullName {
+            position: absolute;
+            top: 456px;
+            left: 200px;
+            width: 760px;
+            text-align: center;
+            font-size: 28px;
+            font-weight: 500;
+            color: #000;
+            font-family: 'Monotype Corsiva', "Lucida Calligraphy", cursive;
+            text-transform: uppercase;
+        }
+
+        /* Course Name */
+        #course {
+            position: absolute;
+            top: 751px;
+            left: 380px;
+            width: 500px;
+            text-align: left;
+            font-size: 28px;
+            color: #000;
+            font-family: 'Monotype Corsiva', "Lucida Calligraphy", cursive;
+        }
+
+        /* From Date */
+        #fromDate {
+            position: absolute;
+            top: 627px;
+            left: 431px;
+            font-size: 28px;
+            color: #000;
+            font-family: 'Monotype Corsiva', "Lucida Calligraphy", cursive;
+        }
+
+        /* To Date */
+        #toDate {
+            position: absolute;
+            top: 627px;
+            left: 810px;
+            font-size: 28px;
+            color: #000;
+            font-family: 'Monotype Corsiva', "Lucida Calligraphy", cursive;
+        }
+
+        /* Grade */
+        #grade {
+            position: absolute;
+            top: 755px;
+            left: 1038px;
+            font-size: 28px;
+            font-weight: 500;
+            color: #000;
+            font-family: 'Monotype Corsiva', "Lucida Calligraphy", cursive;
+        }
+
+    </style>
+</head>
+
+<body oncontextmenu="return false;">
+
+    <!-- Top Controls -->
+    <div class="top-bar">
+
+        <input type="text"
+               id="certificateId"
+               placeholder="Enter Certificate ID">
+
+        <input type="text"
+               id="referenceNo"
+               placeholder="Enter Reference No">
+
+        <button id="loadBtn">Load Certificate</button>
+
+        <button id="downloadPdf">Download PDF</button>
+
+    </div>
+
+    <!-- Certificate -->
+    <div class="certificate-container" id="certificate">
+
+        <!-- Scanner Area Text -->
+        <div id="certificateIdText"></div>
+
+        <div id="referenceText"></div>
+
+        <!-- Background Certificate -->
+        <img src="~/images/Industrial-Training-Certificate-8-Award(online).jpg"
+             asp-append-version="true"
+             draggable="false" />
+
+        <!-- Dynamic Data -->
+        <div id="fullName"></div>
+
+        <div id="course"></div>
+
+        <div id="fromDate"></div>
+
+        <div id="toDate"></div>
+
+        <div id="grade" style="display:none;">A</div>
+
+    </div>
+
+    <script>
+
+        // ================= SECURITY =================
+
+        $(document).keydown(function (e) {
+
+            // Ctrl+C, Ctrl+S, Ctrl+P Block
+            if (e.ctrlKey &&
+                (e.keyCode === 67 ||
+                    e.keyCode === 83 ||
+                    e.keyCode === 80)) {
+
+                alert("Security Reason: Copying or Saving directly is disabled. Please use Download PDF.");
+
+                e.preventDefault();
+                return false;
+            }
+
+            // F12 Block
+            if (e.keyCode === 123) {
+                e.preventDefault();
+                return false;
+            }
+        });
+
+        // Right Click Block
+        $('#certificate').on('contextmenu', function (e) {
+            e.preventDefault();
+            return false;
+        });
+
+        // ================= LOAD CERTIFICATE =================
+
+        $("#loadBtn").click(function () {
+
+            let id = $("#certificateId").val().trim();
+
+            let refNo = $("#referenceNo").val().trim();
+
+            if (!id) {
+                alert("Enter Certificate ID");
+                $("#certificate").hide();
+                return;
+            }
+
+            $.ajax({
+
+                url: "/api/Certificate/GetData/" + id,
+
+                type: "GET",
+
+                success: function (res) {
+
+                    console.log(res);
+
+                    if (res) {
+
+                        let relation = "S/O";
+
+                        if ((res.sex || "").toLowerCase() === "female") {
+                            relation = "D/O";
+                        }
+
+                        // Scanner Text
+                        $("#certificateIdText").text("Certificate ID: " + id);
+
+                        $("#referenceText").text("Ref.No. " + refNo);
+
+                        // Student Data
+                        $("#fullName").text(
+                            res.studentName + " " +
+                            relation + " " +
+                            res.fatherName
+                        );
+
+                        $("#course").text(res.course);
+
+                        $("#fromDate").text(res.trainingFrom);
+
+                        $("#toDate").text(res.trainingTo);
+
+                        $("#grade").show();
+
+                        $("#certificate").fadeIn(300);
+
+                    } else {
+
+                        alert("No data found for this ID");
+
+                        $("#certificate").hide();
+                    }
+                },
+
+                error: function (err) {
+
+                    alert(err.responseJSON?.message || "Error fetching data");
+
+                    $("#certificate").hide();
+                }
+            });
+        });
+
+        // ================= DOWNLOAD PDF =================
+
+        $("#downloadPdf").click(function () {
+
+            if (!$("#certificate").is(":visible")) {
+
+                alert("Please load certificate first.");
+
+                return;
+            }
+
+            const { jsPDF } = window.jspdf;
+
+            let certificate = document.querySelector("#certificate");
+
+            html2canvas(certificate, {
+
+                scale: 3,
+
+                useCORS: true
+
+            }).then(function (canvas) {
+
+                let imgData = canvas.toDataURL("image/jpeg", 1.0);
+
+                let pdf = new jsPDF({
+
+                    orientation: 'landscape',
+
+                    unit: 'px',
+
+                    format: [1400, 990]
+                });
+
+                pdf.addImage(imgData, 'JPEG', 0, 0, 1400, 990);
+
+                let certId = $("#certificateId").val();
+
+                pdf.save("Certificate-" + certId + ".pdf");
+            });
+        });
+
+    </script>
+
+</body>
+</html>

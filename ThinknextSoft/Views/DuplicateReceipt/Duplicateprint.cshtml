@@ -1,0 +1,252 @@
+﻿@model ThinknextSoft.Models.LedgerAdmissionViewModel
+
+@{
+    ViewBag.Title = "Duplicate Receipt Print";
+    Layout = "~/Views/Shared/_LayoutCreditDebitFee.cshtml";
+}
+
+<h2 style="text-align:center">Duplicate Receipt Print</h2>
+
+@if (ViewBag.Message != null)
+{
+    <div class="alert alert-warning">@ViewBag.Message</div>
+}
+
+@* <form id="receiptForm" asp-action="Duplicateprint" method="post">
+ *@
+<form id="receiptForm" asp-action="Duplicateprint" method="post" target="ReportTab">
+    <div class="mb-3">
+        <label asp-for="Session" class="form-label">Session:</label>
+        <select asp-for="Session" asp-items="ViewBag.Session" class="form-control" required>
+            <option value="">-- Select Session --</option>
+        </select>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="CollegeName" class="form-label">College Name:</label>
+        <select asp-for="CollegeName" asp-items="ViewBag.Companies" class="form-control" required>
+            <option value="">-- Select College --</option>
+        </select>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="LedgerName" class="form-label">Ledger Name:</label>
+        <select asp-for="LedgerName" class="form-control" required>
+            <option value="">-- Select Ledger Name --</option>
+            <option value="Fee" selected="@(Model.LedgerName == "Fee" ? "selected" : null)">Fee</option>
+            <option value="Training Fee" selected="@(Model.LedgerName == "Training Fee" ? "selected" : null)">Training Fee</option>
+        </select>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="ReceiptNo" class="form-label">Receipt No:</label>
+        <input asp-for="ReceiptNo" class="form-control" placeholder="Enter Receipt No" required />
+    </div>
+
+    <button type="button" id="printBtn" class="btn btn-primary">Print</button>
+
+</form>
+
+@if (Model.Ledger != null)
+{
+    <hr />
+    <h3 style="display:none">Receipt Details</h3>
+
+    <p style="display:none"><strong>Student Name:</strong> <span id="StudentName">@Model.Ledger.StudentName</span></p>
+    <p style="display:none"><strong>Father Name:</strong> <span id="FatherName">@Model.Ledger.FatherName</span></p>
+    <p style="display:none"><strong>Sex:</strong> <span id="Sex">@Model.Ledger.Sex</span></p>
+    <p style="display:none"><strong>Course:</strong> <span id="Course">@Model.Ledger.Course</span></p>
+    <p style="display:none"><strong>Credit Amount:</strong> <span id="Credit">@Model.Ledger.Credit</span></p>
+    <p style="display:none"><strong>Receipt No:</strong> <span id="ReceiptNoText">@Model.Ledger.ReceiptNo</span></p>
+    <p style="display:none"><strong>IdNo:</strong> <span id="IDNo">@Model.Ledger.IDNo</span></p>
+    <p style="display:none"><strong>Duration:</strong> <span id="TrainingBatch">@Model.Ledger.Semester</span></p>
+    <p style="display:none"><strong>By:</strong> <span id="ModeOfPayment">@Model.Ledger.ModeOfPayment</span></p>
+    <p style="display:none"><strong>By:</strong> <span id="DateEntry">@Model.Ledger.DateEntry</span></p>
+
+    <button id="generatePdf" class="btn btn-success" style="display:none">Generate PDF</button>
+}
+
+@section Scripts {
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.25/jspdf.plugin.autotable.min.js"></script>
+    <script>
+        document.getElementById("printBtn").addEventListener("click", function () {
+            var session = document.querySelector("[name='Session']").value;
+            var collegeName = document.querySelector("[name='CollegeName']").value;
+            var ledgerName = document.querySelector("[name='LedgerName']").value;
+            var receiptNo = document.querySelector("[name='ReceiptNo']").value;
+
+            if (!session || !collegeName || !ledgerName || !receiptNo) {
+                alert("Please fill all fields.");
+                return;
+            }
+
+            // Create a new window/tab before form submission
+            var newTab = window.open('', 'ReportTab');
+
+            if (newTab) {
+                // Submit form to that tab
+                document.getElementById("receiptForm").submit();
+            } else {
+                alert("Popup blocked! Please allow popups for this site.");
+            }
+        });
+    </script>
+    <script>
+        $(document).ready(function () {
+
+            var ledgerExists = "@(Model.Ledger != null ? "true" : "false")";
+
+            // On Print button click: set flag, submit form
+            $("#printBtn").on("click", function () {
+                sessionStorage.setItem("printClicked", "true");
+                $("#receiptForm").submit();
+            });
+
+            // After page reload: only trigger PDF if ledger exists AND printClicked flag set
+            if (ledgerExists === "true" && sessionStorage.getItem("printClicked") === "true") {
+                sessionStorage.removeItem("printClicked");  // Clear flag immediately
+
+                setTimeout(function () {
+                    $("#generatePdf").trigger("click");
+                }, 300); // slight delay to ensure DOM ready
+            }
+
+            // PDF generation logic
+            $("#generatePdf").on("click", function (event) {
+                event.preventDefault();
+
+                const { jsPDF } = window.jspdf;
+                const doc = new jsPDF();
+                const today = new Date();
+                const formattedDatee = today.toLocaleDateString('en-GB');
+
+                const idNo = $("#IDNo").text().trim() || "";
+                const rawDate = $("#DateEntry").text().trim() || "";
+                const formattedDate = rawDate ? rawDate.split(" ")[0] : "";
+
+               
+              //  const formattedDate = $("#DateEntry").text().trim() || "";
+                const studentName = $("#StudentName").text().trim() || "";
+                const fatherName = $("#FatherName").text().trim() || "";
+                const course = $("#Course").text().trim() || "";
+                const creditAmount = $("#Credit").text().trim() || "";
+                const receiptNo = $("#ReceiptNoText").text().trim();
+
+                const modeOfPayment = $("#ModeOfPayment").text().trim() || "";
+                const duration = $("#TrainingBatch").text().trim() || "";
+                const sex = $("#Sex").text().trim().toLowerCase() || "male";
+                const relation = (sex === "male") ? "S/o" : "D/o";
+                const accountOf = "Training Fee (Non-Refundable)";
+
+                function convertNumberToWords(amount) {
+                    const words = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine',
+                        'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen',
+                        'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen'];
+                    const tens = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety'];
+
+                    function numberToWords(n) {
+                        if (n < 20) return words[n];
+                        if (n < 100) return tens[Math.floor(n / 10)] + (n % 10 ? ' ' + words[n % 10] : '');
+                        if (n < 1000) return words[Math.floor(n / 100)] + ' Hundred' + (n % 100 ? ' and ' + numberToWords(n % 100) : '');
+                        if (n < 100000) return numberToWords(Math.floor(n / 1000)) + ' Thousand' + (n % 1000 ? ' ' + numberToWords(n % 1000) : '');
+                        if (n < 10000000) return numberToWords(Math.floor(n / 100000)) + ' Lakh' + (n % 100000 ? ' ' + numberToWords(n % 100000) : '');
+                        return numberToWords(Math.floor(n / 10000000)) + ' Crore' + (n % 10000000 ? ' ' + numberToWords(n % 10000000) : '');
+                    }
+
+                    let number = parseInt(amount.replace(/[^0-9]/g, '')) || 0;
+                    if (number === 0) return 'Zero Rupees Only';
+                    return numberToWords(number) + ' Rupees Only';
+                }
+
+              //  doc.setLineWidth(0.5);
+              //  doc.rect(10, 10, 190, 130);
+
+                const img = new Image();
+         //       img.src = '/images/ThinkNEXT Systems Pvt. Ltd..jpg';
+                img.src = '/images/image.jpg';
+                img.onload = function () {
+
+                 //   doc.addImage(img, 'JPEG', 15, 15, 40, 40);
+                    doc.addImage(img, 'JPEG', 15, 6, 40, 40);
+                    doc.setFont("helvetica", "bold");
+                    doc.setFont("helvetica", "bold");
+                    doc.setFontSize(14);
+                  //  doc.text("THINKNEXT TECHNOLOGIES PVT. LTD.", 60, 25);
+                   // doc.text("ThinkNEXT Systems Private Limited", 60, 25);
+                    doc.text("ThinkNEXT Systems Private Limited", 80, 25);
+
+                    doc.setFontSize(12);
+                    doc.text("FEE RECEIPT", 105, 40);
+
+                 //   doc.setLineWidth(0.1);
+                //    doc.line(10, 45, 200, 45);
+
+                    function drawField(label, value, y, labelX = 14, valueX = 60, labelWidth = 45, valueWidth = 50) {
+                        doc.setFont("helvetica", "bold");
+                        doc.text(label + ":", labelX, y);
+
+                        doc.setFont("helvetica", "normal");
+                        doc.text(value, valueX, y);
+
+                        doc.line(valueX, y + 1, valueX + valueWidth, y + 1);
+                    }
+
+                    let y = 52;
+
+                    drawField("Receipt No", receiptNo, y, 14, 60, 45, 50);
+                   // drawField("Date", formattedDate, y, 155, 170, 19, 24);
+                    drawField("Date", formattedDate, y, 160, 175, 20, 25);
+
+                    y += 8;
+                    drawField("ID No", idNo, y, 14, 60, 45, 50);
+                    drawField("Duration", duration, y, 160, 180, 20, 20);
+
+                    y += 8;
+                    // drawField("Received From", `${studentName} ${relation} ${fatherName}`, y);
+                    drawField("Received From", `${studentName} ${relation} ${fatherName}`, y, 14, 60, 45, 130);
+                    y += 8;
+                 drawField("Course", course, y, 14, 60, 45, 130);
+
+                    y += 8;
+                 drawField("On Account Of", accountOf, y, 14, 60, 45, 130);
+
+                    y += 8;
+                    drawField("By", modeOfPayment, y);
+
+                    y += 8;
+                  drawField("Rs (In Words)", convertNumberToWords(creditAmount), y, 14, 60, 45, 130);
+
+                    // Amount box
+                    let boxY = y + 12;
+                    doc.setLineWidth(0.3);
+                    doc.rect(14, boxY, 60, 8);
+                    doc.line(30, boxY, 30, boxY + 8);
+
+                    doc.setFont("helvetica", "bold");
+                    doc.text("Rs.", 18, boxY + 6);
+
+                    doc.setFont("helvetica", "normal");
+                    let numericString = creditAmount.replace(/[^0-9.]/g, '');
+                    let creditValueNumeric = parseFloat(numericString);
+                    let formattedAmount = !isNaN(creditValueNumeric) ? `${creditValueNumeric.toFixed(2)}/-` : "0/-";
+                    doc.text(formattedAmount, 34, boxY + 6);
+
+                    // Signature line
+                    doc.line(150, 120, 200, 120);
+                    doc.setFontSize(10);
+                    doc.text("Authorized Signature", 155, 127);
+                    doc.setFontSize(9);
+                    doc.setFont("helvetica", "italic");
+                    doc.text('Note: Fee once paid is non-refundable and non-transferable', 14, boxY + 15);
+
+                    // Open PDF in new tab instead of downloading
+                    const pdfBlob = doc.output('blob');
+                    const blobUrl = URL.createObjectURL(pdfBlob);
+                    window.open(blobUrl, '_blank');
+                };
+            });
+        });
+    </script>
+}

@@ -1,0 +1,457 @@
+﻿@model ThinknextSoft.Models.Enquiry
+
+@{
+    ViewBag.Title = "Add Enquiry";
+    var role = Context.Session.GetString("UserRole") ?? "";
+
+}
+<h2 class="text-center mb-4">Enquiry Form</h2>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success">@TempData["SuccessMessage"]</div>
+}
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger">@TempData["ErrorMessage"]</div>
+}
+
+
+<link href="~/css/coreui.min.css" rel="stylesheet">
+<title>CoreUI Stepper Example</title>
+<script src="~/js/coreui.bundle.min.js"></script>
+
+<!-- Example Code Start-->
+<div class="stepper" data-coreui-toggle="stepper" id="myStepper">
+    <ol class="stepper-steps">
+        <li class="stepper-step">
+            <button type="button" class="stepper-step-button active" data-coreui-toggle="step" data-coreui-target="#step-1">
+                <span class="stepper-step-indicator">1</span>
+                <span class="stepper-step-label">Step 1</span>
+            </button>
+        </li>
+        <li class="stepper-step">
+            <button type="button" class="stepper-step-button " data-coreui-toggle="step" data-coreui-target="#step-2">
+                <span class="stepper-step-indicator">2</span>
+                <span class="stepper-step-label">Step 2</span>
+            </button>
+        </li>
+        <li class="stepper-step">
+            <button type="button" class="stepper-step-button" data-coreui-toggle="step" data-coreui-target="#step-3">
+                <span class="stepper-step-indicator">3</span>
+                <span class="stepper-step-label">Step 3</span>
+            </button>
+        </li>
+        <li class="stepper-step">
+            <button type="button" class="stepper-step-button" data-coreui-toggle="step" data-coreui-target="#step-4">
+                <span class="stepper-step-indicator">4</span>
+                <span class="stepper-step-label">Step 4</span>
+            </button>
+        </li>
+
+        <li class="stepper-step">
+            <button type="button" class="stepper-step-button" data-coreui-toggle="step" data-coreui-target="#step-5">
+                <span class="stepper-step-indicator">5</span>
+                <span class="stepper-step-label">Step 5</span>
+            </button>
+        </li>
+
+        <li class="stepper-step">
+            <button type="button" class="stepper-step-button" data-coreui-toggle="step" data-coreui-target="#step-6">
+                <span class="stepper-step-indicator">6</span>
+                <span class="stepper-step-label">Step 6</span>
+            </button>
+        </li>
+
+        <li class="stepper-step">
+            <button type="button" class="stepper-step-button" data-coreui-toggle="step" data-coreui-target="#step-7">
+                <span class="stepper-step-indicator">7</span>
+                <span class="stepper-step-label">Step 7</span>
+            </button>
+        </li>
+
+    </ol>
+
+
+<form asp-action="Create" enctype="multipart/form-data" method="post" class="border p-4 rounded shadow-sm">
+
+
+    <div class="stepper-content">
+            <div class="stepper-pane active show" id="step-1">
+            <div class="row g-3 mb-4">
+                <div class="col-md-6">
+                        <label asp-for="StudentName" class="form-label"></label>
+                        <input asp-for="StudentName" class="form-control" required />
+                    <div class="valid-feedback">
+                        Looks good!
+                    </div>
+                </div>
+                <div class="col-md-6">
+                        <label asp-for="FatherName" class="form-label"></label>
+                        <input asp-for="FatherName" class="form-control" required />
+                    <div class="valid-feedback">
+                        Looks good!
+                    </div>
+                </div>
+               
+
+            </div>
+                <button type="button" class="btn btn-primary" data-coreui-stepper-action="next">Next</button>
+        </div>
+        <div class="stepper-pane" id="step-2">
+            <div class="row g-3 mb-4">
+              
+                <div class="col-md-6">
+                        <label asp-for="MobileNumber" class="form-label"></label>
+                        <input asp-for="MobileNumber" class="form-control" required />
+                    <div class="invalid-feedback">
+                      Please Provide Valid Mobile Number
+                    </div>
+                </div>
+                <div class="col-md-6">
+                        <label asp-for="WhatsAppNumber" class="form-label"></label>
+                        <input asp-for="WhatsAppNumber" class="form-control" required />
+                    <div class="invalid-feedback">
+                        Please provide a Valid WhatsApp Number.
+                    </div>
+                </div>
+            </div>
+
+            <button class="btn btn-secondary" data-coreui-stepper-action="prev">Previous</button>
+                <button type="button" class="btn btn-primary" data-coreui-stepper-action="next">Next</button>
+            </div>
+        <div class="stepper-pane" id="step-3">
+            <div class="row g-3 mb-4">
+                <div class="col-md-6">
+                        <label asp-for="Email" class="form-label"></label>
+                        <input asp-for="Email" class="form-control" required />
+                </div>
+                <div class="col-md-6">
+                        <label asp-for="PursingStatus" class="form-label"></label>
+                        <input asp-for="PursingStatus" class="form-control" required />
+                </div>
+              
+            </div>
+
+                <button class="btn btn-secondary" data-coreui-stepper-action="prev">Previous</button>
+                <button type="button" class="btn btn-primary" data-coreui-stepper-action="next">Next</button>
+          
+        </div>
+
+            <div class="stepper-pane" id="step-4">
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6">
+                        <label asp-for="CollegeName" class="form-label"></label>
+                        <input asp-for="CollegeName" class="form-control" required />
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="Course" class="form-label"></label>
+                        <input asp-for="Course" class="form-control" required />
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="Batch" class="form-label"></label>
+                        <input asp-for="Batch" class="form-control" required />
+                    </div>
+
+
+                </div>
+
+                <button class="btn btn-secondary" data-coreui-stepper-action="prev">Previous</button>
+                <button type="button" class="btn btn-primary" data-coreui-stepper-action="next">Next</button>
+
+            </div>
+
+            <div class="stepper-pane" id="step-5">
+                <div class="row g-3 mb-4">
+                 
+                    <div class="col-md-6">
+                        <label asp-for="TrainingDuration" class="form-label"></label>
+                        <select asp-for="TrainingDuration" class="form-select" required>
+                            <option value="">-- Select Training Duration --</option>
+                            <option value="1 Months">1 Months</option>
+                            <option value="6 Weeks">6 Weeks</option>
+                            <option value="6 Months">3 Months</option>
+                            <option value="6 Months">6 Months</option>
+                            <option value="1 Year">1 Year</option>
+                       
+                           
+                           
+                            
+                        </select>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="TrainingType" class="form-label"></label>
+                        <select asp-for="TrainingType" class="form-select" required>
+                            <option value="">-- Select Training Type --</option>
+                            <option value="CSE/IT/ECE/Electrical">CSE/IT/ECE/Electrical</option>
+                            <option value="Management">Management</option>
+                            <option value="Mechanical/Civil">Mechanical/Civil</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+
+                        <label for="CoursesInterestedIn" class="form-label">Courses Interested In</label>
+                        <select id="CoursesInterestedIn" name="SelectedCourses" multiple class="form-select" required>
+                            <option value="AI Machine Learning and Deep Learning using Python">AI Machine Learning and Deep Learning using Python</option>
+                            <option value="Android">Android</option>
+                            <option value="Angular">Angular</option>
+                            <option value="ASP.Net">ASP.Net</option>
+                            <option value="AWS">AWS</option>
+                            <option value="Bigdata Hadoop">Bigdata Hadoop</option>
+                            <option value="C/C++">C/C++</option>
+                            <option value="Cinematography">Cinematography</option>
+                            <option value="Cloud Computing">Cloud Computing</option>
+                            <option value="Computer Basics">Computer Basics</option>
+                            <option value="Cyber Security">Cyber Security</option>
+                            <option value="Data Analyst">Data Analyst</option>
+                            <option value="Data Science">Data Science</option>
+                            <option value="Digital Marketing">Digital Marketing</option>
+                            <option value="Ethical Hacking">Ethical Hacking</option>
+                            <option value="Embedded Systems and Robotics">Embedded Systems and Robotics</option>
+                            <option value="Flutter">Flutter</option>
+                            <option value="Graphics Designing">Graphics Designing</option>
+                            <option value="Industrial Automation (PLC/SCADA)">Industrial Automation (PLC/SCADA)</option>
+                            <option value="IoT (Internet of Things)">IoT (Internet of Things)</option>
+                            <option value="Java">Java</option>
+                            <option value="Linux Administration and Red Hat Linux">Linux Administration and Red Hat Linux</option>
+                            <option value="MEAN Stack (Full Stack)">MEAN Stack (Full Stack)</option>
+                            <option value="MERN Stack (Full Stack)">MERN Stack (Full Stack)</option>
+                            <option value="Networking CCNA">Networking CCNA</option>
+                            <option value="Online Bidding">Online Bidding</option>
+                            <option value="Photography">Photography</option>
+                            <option value="PHP">PHP</option>
+                            <option value="Python">Python</option>
+                            <option value="Python Django">Python Django</option>
+                            <option value="ReactJS">ReactJS</option>
+                            <option value="React Native">React Native</option>
+                            <option value="Software Testing">Software Testing</option>
+                            <option value="UI/UX Design">UI/UX Design</option>
+                            <option value="Video Editing">Video Editing</option>
+                            <option value="Videography">Videography</option>
+                            <option value="Web Designing">Web Designing</option>
+                            <option value="Other">Other</option>
+                        </select>
+
+                        <!-- Hidden input for "Other" -->
+                        <input type="text" id="OtherCourse" name="OtherCourse"
+                               class="form-control mt-2"
+                               placeholder="Please specify other course"
+                               style="display:none;" />
+                    </div>
+
+
+                </div>
+
+                <button class="btn btn-secondary" data-coreui-stepper-action="prev">Previous</button>
+                <button type="button" class="btn btn-primary" data-coreui-stepper-action="next">Next</button>
+
+            </div>
+
+            <div class="stepper-pane" id="step-6">
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6">
+                        <label asp-for="Address" class="form-label"></label>
+                        <input asp-for="Address" class="form-control" required />
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="Category" class="form-label"></label>
+                        <select asp-for="Category" class="form-select" required>
+                            <option value="">-- Select Category --</option>
+                            <option value="General">General</option>
+                            <option value="SC/ST">SC/ST</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="EduBackground" class="form-label"></label>
+                        <select asp-for="EduBackground" id="EduBackground" name="EduBackground" class="form-select" required>
+                            <option value="">-- Select Education Background --</option>
+                            <option value="Polytechnic Diploma">Polytechnic Diploma</option>
+                            <option value="10+2">10+2</option>
+                            <option value="Not Applicable">Not Applicable</option>
+                        </select>                    
+                                            
+                    </div>
+
+
+                </div>
+
+                <button class="btn btn-secondary" data-coreui-stepper-action="prev">Previous</button>
+                <button type="button" class="btn btn-primary" data-coreui-stepper-action="next">Next</button>
+
+            </div>
+
+            <div class="stepper-pane" id="step-7">
+                <div class="row g-3 mb-4">
+                    <div>
+                        <label>Capture from Camera:</label><br />
+                        <video id="video" width="200" height="150" autoplay></video><br />
+                        <button type="button" onclick="capturePhoto()">Capture</button><br />
+                        <button type="button" onclick="startCamera()">Open Camera</button>
+                        <canvas id="canvas"></canvas>
+                        <input type="hidden" name="CapturedImage" id="CapturedImage" />
+                    </div>
+
+
+                </div>
+                <button class="btn btn-secondary" data-coreui-stepper-action="prev">Previous</button>
+               
+                <button type="submit" class="btn btn-primary px-5">Save</button>
+                <a asp-action="List" class="btn btn-secondary ms-3 d-none">Back to List</a>
+
+            </div>
+
+
+    </div>
+
+
+</form>
+    <style>
+        .is-invalid {
+            border: 2px solid red !important;
+        }
+
+        .is-valid {
+            border: 2px solid green !important;
+        }
+    </style>
+
+
+</div>
+
+@section Scripts {
+    <!-- jQuery -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+    <!-- Select2 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+
+    <!-- Select2 JS -->
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+
+    <script>
+        $(document).ready(function () {
+            // Initialize Select2
+            $('#CoursesInterestedIn').select2({
+                placeholder: "Select one or more courses",
+                width: '100%'
+            });
+
+            // Show textbox when "Other" is selected
+            $('#CoursesInterestedIn').on('change', function () {
+                if ($(this).val() && $(this).val().includes('Other')) {
+                    $('#OtherCourse').show().focus();
+                } else {
+                    $('#OtherCourse').hide().val('');
+                }
+            });
+        });
+    </script>
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+
+            // Validate only NEXT button — never previous
+            document.querySelector("button[data-coreui-stepper-action='next']")
+                .addEventListener("click", function (e) {
+
+                    // Find active step
+                    let currentPane = document.querySelector(".stepper-pane.active");
+
+                    // Select required fields in current step
+                    let requiredFields = currentPane.querySelectorAll("[required]");
+                    let isValid = true;
+
+                    requiredFields.forEach(field => {
+                        if (!field.value.trim()) {
+                            field.classList.add("is-invalid");
+                            isValid = false;
+                        } else {
+                            field.classList.remove("is-invalid");
+                            field.classList.add("is-valid");
+                        }
+                    });
+
+                    // ❌ Stop moving to next step if invalid
+                    if (!isValid) {
+                        e.preventDefault();
+                        e.stopImmediatePropagation();
+                        return;
+                    }
+
+                    // If valid → let stepper continue
+                });
+
+            // Remove red border on typing
+            document.querySelectorAll("input, select").forEach(field => {
+                field.addEventListener("input", function () {
+                    this.classList.remove("is-invalid");
+                });
+            });
+
+        });
+    </script>
+  @*   <script>
+        navigator.mediaDevices.getUserMedia({ video: true })
+            .then(function (stream) {
+                document.getElementById('video').srcObject = stream;
+            })
+            .catch(function (err) {
+                console.log("Camera not available: ", err);
+            });
+
+        function capturePhoto() {
+            var canvas = document.getElementById('canvas');
+            var video = document.getElementById('video');
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            var context = canvas.getContext('2d');
+            context.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+            var dataURL = canvas.toDataURL('image/png');
+            document.getElementById('CapturedImage').value = dataURL;
+        }
+    </script> *@
+
+    <script>
+        let cameraStream = null;
+
+        function startCamera() {
+            navigator.mediaDevices.getUserMedia({
+                video: {
+                    facingMode: "user"   // front camera
+                }
+            })
+                .then(function (stream) {
+                    cameraStream = stream;
+                    var video = document.getElementById("video");
+                    video.srcObject = stream;
+                    video.play();
+                })
+                .catch(function (err) {
+                    alert("Camera permission allow karein");
+                    console.log(err);
+                });
+        }
+
+        function capturePhoto() {
+            var video = document.getElementById('video');
+
+            if (!video.srcObject) {
+                alert("Pehle Open Camera button dabayein");
+                return;
+            }
+
+            var canvas = document.getElementById('canvas');
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+
+            var context = canvas.getContext('2d');
+            context.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+            var dataURL = canvas.toDataURL('image/png');
+            document.getElementById('CapturedImage').value = dataURL;
+        }
+    </script>
+
+   
+}

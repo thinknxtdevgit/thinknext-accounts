@@ -1,0 +1,57 @@
+﻿@model ThinknextSoft.Models.Student
+
+@{
+    Layout = "~/Views/Shared/_LayoutCreditDebitFee.cshtml";
+}
+
+<h2>Add Student</h2>
+
+@if (TempData["GeneratedRollNo"] != null)
+{
+    <script>
+        alert('Your Roll Number is: @TempData["GeneratedRollNo"]');
+    </script>
+}
+@if (ViewBag.AlertMessage != null)
+{
+    <script type="text/javascript">
+        alert('@ViewBag.AlertMessage');
+    </script>
+}
+
+<form asp-action="Create" method="post">
+    @Html.AntiForgeryToken()
+
+    <div class="form-group">
+        <label asp-for="ClassId"></label>
+        <select asp-for="ClassId" asp-items="ViewBag.Classes" class="form-control" required>
+            <option value="">-- Select Class --</option>
+        </select>
+        <span asp-validation-for="ClassId" class="text-danger"></span>
+    </div>
+
+    <div class="form-group">
+        <label asp-for="StudentName"></label>
+        <input asp-for="StudentName" class="form-control" required />
+        <span asp-validation-for="StudentName" class="text-danger"></span>
+    </div>
+    <div class="form-group">
+        <label asp-for="Email"></label>
+        <input asp-for="Email" class="form-control" required />
+        <span asp-validation-for="Email" class="text-danger"></span>
+    </div>  <div class="form-group">
+        <label asp-for="ParentEmail"></label>
+        <input asp-for="ParentEmail" class="form-control" required />
+        <span asp-validation-for="ParentEmail" class="text-danger"></span>
+    </div>
+    <!-- Hidden RollNo Field -->
+    <input type="hidden" asp-for="RollNo" />
+
+    <button type="submit" class="btn btn-primary">Save</button>
+</form>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

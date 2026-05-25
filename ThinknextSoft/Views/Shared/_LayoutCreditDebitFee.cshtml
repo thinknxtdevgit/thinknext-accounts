@@ -1,0 +1,135 @@
+﻿@using ThinknextSoft.Models
+@inject ThinknextSoft.Dbcontext.AppDbcontext _context
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>@ViewData["Title"] - ThinkNextSoft</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <!-- Bootstrap CSS -->
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" />
+
+    <style>
+        body {
+            display: flex;
+            min-height: 100vh;
+            margin: 0;
+            padding: 0;
+        }
+
+        .sidebar {
+            width: 250px;
+            background-color: #343a40;
+            color: white;
+            flex-shrink: 0;
+            padding: 10px;
+        }
+
+            .sidebar a {
+                color: white;
+                text-decoration: none;
+                display: block;
+                padding: 8px 5px;
+                border-radius: 4px;
+            }
+
+                .sidebar a:hover {
+                    background-color: #495057;
+                }
+
+        .main-content {
+            flex: 1;
+            padding: 20px;
+            background-color: #f8f9fa;
+        }
+
+        @@media (max-width: 768px) {
+            body {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+                text-align: center;
+            }
+
+            .main-content {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    @{
+        // Session ki jagah Claims se role lein (Jo kabhi null nahi hoga jab tak login hai)
+        string userRole = User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value ?? "";
+
+        // Backup: Agar Claim na mile toh session check karein
+        if (string.IsNullOrEmpty(userRole))
+        {
+            userRole = Context.Session.GetString("UserRole") ?? "";
+        }
+
+        var menus = new List<RoleAccess>();
+
+        if (!string.IsNullOrEmpty(userRole))
+        {
+            menus = _context.RoleAccess
+            .Where(x => x.RoleName == userRole
+            && x.IsActive
+            && !string.IsNullOrWhiteSpace(x.MenuText))
+            .OrderBy(x => x.Id)
+            .ToList();
+        }
+    }
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <a class="navbar-brand" href="/">
+            <img src="@Url.Content("~/images/thinknext_logo.png")"
+                 alt="ThinkNEXT" width="220" />
+        </a>
+
+        <hr />
+
+        @if (menus.Any())
+        {
+            foreach (var item in menus)
+            {
+                <a href="/@item.ControllerName/@item.ActionName">
+                    @item.MenuText
+                </a>
+               
+            }
+            <a href="/Home/Logout" class="text-danger">Logout</a>
+        }
+        else
+        {
+            <p class="text-warning">No Access Available</p>
+        }
+
+     
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        @RenderBody()
+    </div>
+
+
+    <!-- ================= SCRIPTS LOAD HERE ================= -->
+    <!-- jQuery FIRST (Very Important) -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Page Specific Scripts -->
+    @RenderSection("Scripts", required: false)
+
+</body>
+</html>

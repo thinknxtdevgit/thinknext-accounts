@@ -1,0 +1,32 @@
+﻿@model IEnumerable<ThinknextSoft.Models.Timetable>
+@{
+    ViewData["Title"] = "Timetable";
+}
+
+<h2>Class Timetable</h2>
+
+<a asp-action="Create" class="btn btn-primary mb-2">Add New Entry</a>
+
+<table class="table table-bordered table-striped">
+    <thead>
+        <tr>
+            <th>Day</th>
+            <th>Subject</th>
+            <th>Start Time</th>
+            <th>End Time</th>
+            <th>Teacher</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.Day</td>
+                <td>@item.Subject</td>
+                <td>@item.StartTime</td>
+                <td>@item.EndTime</td>
+                <td>@item.Teacher</td>
+            </tr>
+        }
+    </tbody>
+</table>

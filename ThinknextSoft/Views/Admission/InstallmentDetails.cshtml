@@ -1,0 +1,46 @@
+﻿@* @model List<InstallmentViewModel>
+@{
+    Layout = "~/Views/Shared/_LayoutCreditDebitFee.cshtml";
+}
+
+<h2>Installment Details for Student: @ViewBag.StudentIDNo</h2>
+
+<form method="get" asp-action="InstallmentDetails">
+    <div class="form-group">
+        <label for="searchIDNo">Enter Student ID No:</label>
+        <input type="text" id="searchIDNo" name="idNo" class="form-control" placeholder="Enter ID No" value="@ViewBag.StudentIDNo" />
+    </div>
+    <button type="submit" class="btn btn-primary mt-2">Search</button>
+</form>
+
+@if (Model != null && Model.Count > 0)
+{
+    <table class="table table-bordered mt-3">
+        <thead>
+            <tr>
+                <th>Installment Type</th>
+                <th>Due Date</th>
+                <th>Total Amount</th>
+                <th>Amount Paid</th>
+                <th>Remaining Amount</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var inst in Model)
+            {
+                <tr>
+                    <td>@inst.InstallmentType</td>
+                    <td>@inst.DueDate.ToString("dd-MM-yyyy")</td>
+                    <td>@inst.Amount.ToString("0.00")</td>
+                    <td>@inst.AmountPaid.ToString("0.00")</td>
+                    <td>@inst.RemainingAmount.ToString("0.00")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+else if (Model != null)
+{
+    <p>No installments found for this ID No.</p>
+}
+ *@

@@ -1,0 +1,87 @@
+﻿@model ThinknextSoft.Models.Mark
+
+@{
+    Layout = "~/Views/Shared/_LayoutCreditDebitFee.cshtml";
+}
+
+<h2>Add Marks</h2>
+
+<form asp-action="Create" method="post">
+    @Html.AntiForgeryToken()
+
+    <div class="form-group">
+        <label>Class</label>
+        <select id="ClassId" name="ClassId" class="form-control">
+            <option value="">-- Select Class --</option>
+            @foreach (var cls in ViewBag.Classes as List<ThinknextSoft.Models.Classess>)
+            {
+                <option value="@cls.ClassId">@cls.ClassName</option>
+            }
+        </select>
+    </div>
+
+    <div class="form-group">
+        <label asp-for="StudentId"></label>
+        <select asp-for="StudentId" id="StudentId" class="form-control">
+            <option value="">-- Select Student --</option>
+            <!-- Filled by JS -->
+        </select>
+        <span asp-validation-for="StudentId" class="text-danger"></span>
+    </div>
+
+    <div class="form-group">
+        <label asp-for="SubjectId"></label>
+        <select asp-for="SubjectId" id="SubjectId" class="form-control">
+            <option value="">-- Select Subject --</option>
+            <!-- Filled by JS -->
+        </select>
+        <span asp-validation-for="SubjectId" class="text-danger"></span>
+    </div>
+
+    <div class="form-group">
+        <label asp-for="MarksObtained"></label>
+        <input asp-for="MarksObtained" class="form-control" />
+        <span asp-validation-for="MarksObtained" class="text-danger"></span>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Save</button>
+</form>
+
+@section Scripts {
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+    <script>
+        $(document).ready(function() {
+            $('#ClassId').change(function () {
+                var classId = $(this).val();
+
+                if (classId) {
+                    // Students load karo ajax se
+                    $.get('/Marks/GetStudentsByClass/' + classId, function(data) {
+                        var studentSelect = $('#StudentId');
+                        studentSelect.empty();
+                        studentSelect.append('<option value="">-- Select Student --</option>');
+                        $.each(data, function(i, student) {
+                            studentSelect.append('<option value="' + student.studentId + '">' + student.studentName + '</option>');
+                        });
+                    });
+
+                    // Subjects load karo ajax se
+                    $.get('/Marks/GetSubjectsByClass/' + classId, function(data) {
+                        var subjectSelect = $('#SubjectId');
+                        subjectSelect.empty();
+                        subjectSelect.append('<option value="">-- Select Subject --</option>');
+                        $.each(data, function(i, subject) {
+                            subjectSelect.append('<option value="' + subject.subjectId + '">' + subject.subjectName + '</option>');
+                        });
+                    });
+                } else {
+                    $('#StudentId').empty().append('<option value="">-- Select Student --</option>');
+                    $('#SubjectId').empty().append('<option value="">-- Select Subject --</option>');
+                }
+            });
+        });
+    </script>
+
+   @*  @await Html.RenderPartialAsync("_ValidationScriptsPartial") *@
+}
