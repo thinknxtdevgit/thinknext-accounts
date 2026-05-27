@@ -152,9 +152,9 @@
 
             $("#btnSearch").click(function () {
 
-                let email = $("#emailInput").val();
-
-                if (email == "") {
+                @* let email = $("#emailInput").val(); *@
+                    let searchValue = $("#emailInput").val();
+                if (searchValue == "") {
                     alert("Please enter email");
                     return;
                 }
@@ -166,7 +166,7 @@
                     type: "POST",
 
                     data: {
-                        emailId: email
+                        searchValue: searchValue
                     },
 
                     success: function (res) {

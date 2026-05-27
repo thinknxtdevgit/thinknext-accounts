@@ -143,8 +143,10 @@ namespace ThinknextSoft.Controllers
         }
 
         // ================= EMAIL VIEWER SEARCH =================
+
+
         [HttpPost]
-        public async Task<IActionResult> GetLedgerSummaryByEmail(string emailId)
+        public async Task<IActionResult> GetLedgerSummaryByEmail(string searchValue)
         {
             string role = HttpContext.Session.GetString("UserRole") ?? "";
 
@@ -158,18 +160,36 @@ namespace ThinknextSoft.Controllers
                 });
             }
 
-            if (string.IsNullOrEmpty(emailId))
+            if (string.IsNullOrEmpty(searchValue))
             {
                 return Json(new
                 {
                     success = false,
-                    message = "Email required"
+                    message = "Please enter Email / Mobile / Student Name / ID No"
                 });
             }
 
-            // Find student by email
+            searchValue = searchValue.Trim();
+
+            // ================= SEARCH =================
             var student = await _context.Admissions
-                .FirstOrDefaultAsync(x => x.EmailID == emailId);
+                .FirstOrDefaultAsync(x =>
+
+                    // EMAIL
+                    x.EmailID == searchValue ||
+
+                    // STUDENT MOBILE
+                    x.StudentMobileNo == searchValue ||
+
+                    // FATHER MOBILE
+                    x.FatherMobileNo == searchValue ||
+
+                    // STUDENT NAME
+                    x.StudentName.Contains(searchValue) ||
+
+                    // ID NO
+                    x.IDNo.ToString() == searchValue
+                );
 
             if (student == null)
             {
@@ -182,7 +202,7 @@ namespace ThinknextSoft.Controllers
 
             long idNo = student.IDNo;
 
-            // Get ledger
+            // ================= LEDGER =================
             var ledger = _context.Ledger
                 .Where(x => x.IDNo == idNo);
 
@@ -194,6 +214,7 @@ namespace ThinknextSoft.Controllers
 
             decimal balance = totalDebit - totalCredit;
 
+            // ================= RESPONSE =================
             return Json(new
             {
                 success = true,
@@ -222,5 +243,90 @@ namespace ThinknextSoft.Controllers
                 }
             });
         }
+
+
+
+
+
+
+        //[HttpPost]
+        //public async Task<IActionResult> GetLedgerSummaryByEmail(string emailId)
+        //{
+        //    string role = HttpContext.Session.GetString("UserRole") ?? "";
+
+        //    // Only EmailViewer allowed
+        //    if (role != "EmailViewer")
+        //    {
+        //        return Json(new
+        //        {
+        //            success = false,
+        //            message = "Access Denied"
+        //        });
+        //    }
+
+        //    if (string.IsNullOrEmpty(emailId))
+        //    {
+        //        return Json(new
+        //        {
+        //            success = false,
+        //            message = "Email required"
+        //        });
+        //    }
+
+        //    // Find student by email
+        //    var student = await _context.Admissions
+        //        .FirstOrDefaultAsync(x => x.EmailID == emailId);
+
+        //    if (student == null)
+        //    {
+        //        return Json(new
+        //        {
+        //            success = false,
+        //            message = "Student not found"
+        //        });
+        //    }
+
+        //    long idNo = student.IDNo;
+
+        //    // Get ledger
+        //    var ledger = _context.Ledger
+        //        .Where(x => x.IDNo == idNo);
+
+        //    decimal totalDebit =
+        //        await ledger.SumAsync(x => (decimal?)x.Debit) ?? 0;
+
+        //    decimal totalCredit =
+        //        await ledger.SumAsync(x => (decimal?)x.Credit) ?? 0;
+
+        //    decimal balance = totalDebit - totalCredit;
+
+        //    return Json(new
+        //    {
+        //        success = true,
+
+        //        data = new
+        //        {
+        //            idNo = student.IDNo,
+
+        //            studentName = student.StudentName,
+
+        //            fatherName = student.FatherName,
+
+        //            fatherMobileNo = student.FatherMobileNo,
+
+        //            studentMobileNo = student.StudentMobileNo,
+
+        //            course = student.Course,
+
+        //            emailId = student.EmailID,
+
+        //            totalDebit = totalDebit,
+
+        //            totalCredit = totalCredit,
+
+        //            balance = balance
+        //        }
+        //    });
+        //}
     }
 }

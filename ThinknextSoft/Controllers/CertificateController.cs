@@ -5,6 +5,7 @@ using ThinknextSoft.Dbcontext;
 
 namespace ThinknextSoft.Controllers
 {
+    [DynamicAuthorize]
     public class CertificateController : Controller
     {
         private readonly AppDbcontext _context;
