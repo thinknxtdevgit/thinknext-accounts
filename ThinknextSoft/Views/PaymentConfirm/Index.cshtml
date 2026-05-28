@@ -91,7 +91,7 @@
 
         <div class="main-box mb-5 border-start border-4 border-warning">
             <div class="d-flex justify-content-between align-items-center mb-3">
-                <h4 class="text-warning fw-bold m-0"> Pending Confirmation</h4>
+                <h4 class="text-danger fw-bold m-0"> Pending Confirmation</h4>
                 <span class="badge bg-warning text-dark id" id="pendingCount">0 Records</span>
             </div>
             <div class="table-responsive">
@@ -161,6 +161,7 @@
         });
 
         // LOAD AND SEGREGATE DATA
+        // LOAD AND SEGREGATE DATA
         function loadData() {
             $.ajax({
                 url: '/PaymentConfirm/GetData',
@@ -177,6 +178,26 @@
 
                     if (response.length > 0) {
                         $.each(response, function (i, item) {
+
+                            // --- MULTIPLE IMAGES HANDLING CODE START ---
+                            let screenshotHtml = '';
+                            if (item.paymentScreenshot) {
+                                // Comma se split karke array banaya aur khali spaces ko trim kiya
+                                let imgUrls = item.paymentScreenshot.split(',').map(url => url.trim());
+
+                                // Har image ke liye HTML iterate kiya
+                                $.each(imgUrls, function (idx, url) {
+                                    if (url) { // Check if URL is not empty
+                                        screenshotHtml += `
+                                            <a href="${url}" target="_blank" class="me-1 mb-1 d-inline-block">
+                                                <img src="${url}" width="45" height="45" onerror="this.src='https://placehold.co/45x45?text=No+Slip'"/>
+                                            </a>`;
+                                    }
+                                });
+                            } else {
+                                screenshotHtml = `<img src="https://placehold.co/45x45?text=No+Slip" width="45" height="45"/>`;
+                            }
+                            // --- MULTIPLE IMAGES HANDLING CODE END ---
 
                             // Row Template Schema
                             let rowHtml = `
@@ -195,9 +216,9 @@
                                             <td class="fw-bold text-dark">₹${item.totalAmount}</td>
                                             <td>${item.paymentDate}</td>
                                             <td>
-                                                <a href="${item.paymentScreenshot}" target="_blank">
-                                                    <img src="${item.paymentScreenshot}" width="50" height="50" onerror="this.src='https://placehold.co/50x50?text=No+Slip'"/>
-                                                </a>
+                                                <div class="d-flex flex-wrap setup-images" style="max-width: 150px;">
+                                                    ${screenshotHtml}
+                                                </div>
                                             </td>`;
 
                             // Condition based distribution
