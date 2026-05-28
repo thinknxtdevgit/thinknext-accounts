@@ -96,6 +96,41 @@ namespace ThinknextSoft.Controllers
         //        }
 
         //    }
+
+
+        [AllowAnonymous]
+
+        [HttpGet]
+        public async Task<IActionResult> GetAdmissionAlerts()
+        {
+            DateTime today = DateTime.Today;
+
+            // TESTING
+            // DateTime targetDate = today.AddDays(+4);
+
+            // ORIGINAL
+            DateTime targetDate = today.AddDays(-2);
+
+            var students = await _context.Admissions
+                .Where(x =>
+                    x.AdmissionDate.HasValue &&
+                    x.AdmissionDate.Value.Date == targetDate.Date
+                )
+                .OrderByDescending(x => x.IDNo)
+                .Select(x => new
+                {
+                    x.StudentName,
+                    x.IDNo,
+                    x.Course,
+                    x.StudentMobileNo
+                })
+                .ToListAsync();
+
+            return Json(students);
+        }
+
+
+
         [AllowAnonymous]
         [HttpPost]
         public async Task<IActionResult> Login(long username, string password)

@@ -65,7 +65,7 @@ namespace ThinknextSoft.Controllers
                             TotalAmount = dr["TotalAmount"].ToString(),
                             PaymentDate = Convert.ToDateTime(dr["PaymentDate"]).ToString("dd-MM-yyyy"),
                             PaymentScreenshot = dr["PaymentScreenshot"].ToString(),
-                            Status = dr["Status"].ToString() // <--- Yeh crucial hai frontend separation ke liye
+                            Status = dr["Status"].ToString() // Yeh crucial hai frontend separation ke liye
                         });
                     }
                     con.Close();
