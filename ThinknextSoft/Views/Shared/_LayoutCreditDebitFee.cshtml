@@ -130,6 +130,199 @@
 
     <!-- Page Specific Scripts -->
     @RenderSection("Scripts", required: false)
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        function loadAdmissionAlerts() {
+            console.log("Direct View Trigger: Fetching student alerts from server...");
 
+            $.ajax({
+                url: '/Home/GetAdmissionAlerts',
+                type: 'GET',
+                success: function (students) {
+                    console.log("Server responded with records:", students);
+
+                    if (students && students.length > 0) {
+                        var htmlContent = "";
+
+                        students.forEach(function (item) {
+                            htmlContent += `
+                                <div id="student-card-${item.idNo}" style="display:flex; justify-content:space-between; align-items:center; text-align:left; padding:12px; margin-bottom:12px; border-radius:10px; background:#f8f9fa; border-left:5px solid #0d6efd; box-shadow: 0 2px 4px rgba(0,0,0,0.05);">
+                                    <div style="flex: 1;">
+                                        <h5 style="margin:0 0 5px 0; color:#0d6efd; font-weight:bold;">${item.studentName}</h5>
+                                        <div style="margin-bottom:2px;"><b>ID No:</b> ${item.idNo}</div>
+                                        <div style="margin-bottom:2px;"><b>Course:</b> ${item.course ?? 'N/A'}</div>
+                                        <div><b>Mobile:</b> ${item.studentMobileNo ?? 'N/A'}</div>
+                                    </div>
+                                    <div style="margin-left: 10px; display: flex; gap: 5px;">
+                                        <button type="button" class="btn btn-success btn-sm join-btn" data-id="${item.idNo}" data-name="${item.studentName}" style="font-weight:bold; padding: 6px 10px;">
+                                            Join
+                                        </button>
+                                        <button type="button" class="btn btn-warning btn-sm change-date-btn" data-id="${item.idNo}" data-name="${item.studentName}" style="font-weight:bold; padding: 6px 10px; color: white;">
+                                            Change Date
+                                        </button>
+                                        <button type="button" class="btn btn-danger btn-sm not-join-btn" data-id="${item.idNo}" data-name="${item.studentName}" style="font-weight:bold; padding: 6px 10px;">
+                                            Not Joined
+                                        </button>
+                                    </div>
+                                </div>
+                            `;
+                        });
+
+                        Swal.fire({
+                            title: 'Students Admission Alert',
+                            html: `<div style="max-height:400px; overflow-y:auto; padding-right:5px;">
+                                        <p style="text-align:left; color:#6c757d; margin-bottom:15px;">Total ${students.length} students found:</p>
+                                        ${htmlContent}
+                                   </div>`,
+                            width: '650px',
+                            icon: 'info',
+                            showConfirmButton: true,
+                            confirmButtonText: 'Close',
+                            confirmButtonColor: '#6c757d',
+                            didOpen: () => {
+
+                                // 1. HANDLE JOIN
+                                $('.join-btn').on('click', function () {
+                                    var idNo = $(this).data('id');
+                                    var studentName = $(this).data('name');
+                                    var button = $(this);
+
+                                    Swal.fire({
+                                        title: 'Are you sure?',
+                                        text: `Are you sure that ${studentName} has joined?`,
+                                        icon: 'question',
+                                        showCancelButton: true,
+                                        confirmButtonColor: '#198754',
+                                        cancelButtonColor: '#6c757d',
+                                        confirmButtonText: 'Yes, Joined!',
+                                        cancelButtonText: 'Cancel'
+                                    }).then((result) => {
+                                        if (result.isConfirmed) {
+                                            button.prop('disabled', true);
+                                            submitStatusUpdate(idNo, 'Joined', null, studentName);
+                                        }
+                                    });
+                                });
+
+                                // 2. HANDLE CHANGE DATE
+                                $('.change-date-btn').on('click', function () {
+                                    var idNo = $(this).data('id');
+                                    var studentName = $(this).data('name');
+                                    var button = $(this);
+
+                                    Swal.fire({
+                                        title: 'Select New Joining Date',
+                                        html: `<p style="text-align:left; color:#555;">When will <b>${studentName}</b> join?</p>
+                                               <input type="date" id="new-joining-date" class="form-control">`,
+                                        icon: 'calendar',
+                                        showCancelButton: true,
+                                        confirmButtonColor: '#ffc107',
+                                        cancelButtonColor: '#6c757d',
+                                        confirmButtonText: 'Save New Date',
+                                        cancelButtonText: 'Cancel',
+                                        preConfirm: () => {
+                                            const dateValue = document.getElementById('new-joining-date').value;
+                                            if (!dateValue) {
+                                                Swal.showValidationMessage('Please select a valid date');
+                                            }
+                                            return dateValue;
+                                        }
+                                    }).then((result) => {
+                                        if (result.isConfirmed && result.value) {
+                                            button.prop('disabled', true);
+                                            submitStatusUpdate(idNo, 'Rescheduled', result.value, studentName);
+                                        }
+                                    });
+                                });
+
+                                // 3. HANDLE NOT JOINED
+                                $('.not-join-btn').on('click', function () {
+                                    var idNo = $(this).data('id');
+                                    var studentName = $(this).data('name');
+                                    var button = $(this);
+
+                                    Swal.fire({
+                                        title: 'Are you sure?',
+                                        text: `Are you sure that ${studentName} has declined the admission?`,
+                                        icon: 'warning',
+                                        showCancelButton: true,
+                                        confirmButtonColor: '#dc3545',
+                                        cancelButtonColor: '#6c757d',
+                                        confirmButtonText: 'Yes, Declined',
+                                        cancelButtonText: 'Cancel'
+                                    }).then((result) => {
+                                        if (result.isConfirmed) {
+                                            button.prop('disabled', true);
+                                            submitStatusUpdate(idNo, 'Not Joined', null, studentName);
+                                        }
+                                    });
+                                });
+
+                                // COMMON AJAX SUBMIT
+                                function submitStatusUpdate(idNo, statusValue, dateValue, studentName) {
+                                    $.ajax({
+                                        url: '/Home/UpdateAdmissionStatus',
+                                        type: 'POST',
+                                        data: {
+                                            idNo: idNo,
+                                            status: statusValue,
+                                            newDate: dateValue
+                                        },
+                                        success: function (response) {
+                                            if (response.success) {
+                                                let msgTitle = `${studentName} marked as ${statusValue}.`;
+                                                if (statusValue === 'Rescheduled') {
+                                                    msgTitle = `Joining date updated for ${studentName}.`;
+                                                }
+
+                                                Swal.mixin({
+                                                    toast: true,
+                                                    position: 'top-end',
+                                                    showConfirmButton: false,
+                                                    timer: 2500
+                                                }).fire({
+                                                    icon: statusValue === 'Joined' ? 'success' : (statusValue === 'Rescheduled' ? 'info' : 'error'),
+                                                    title: msgTitle
+                                                });
+
+                                                $(`#student-card-${idNo}`).fadeOut(500, function () {
+                                                    $(this).remove();
+                                                    if ($('[id^="student-card-"]').length === 0) {
+                                                        Swal.close();
+                                                    }
+                                                });
+                                            } else {
+                                                alert("Error: " + response.message);
+                                            }
+                                        },
+                                        error: function () {
+                                            alert("Server communication failed.");
+                                        }
+                                    });
+                                }
+                            }
+                        });
+                    } else {
+                        console.log("No student records matched for today.");
+                    }
+                },
+                error: function (xhr, status, error) {
+                    console.error("Popup Engine AJAX Fail:", error);
+                }
+            });
+        }
+        // DOM Ready hotey hi automatic trigger
+        $(document).ready(function () {
+            console.log("CreditDebitFee view fully initialized. Starting alerts...");
+
+            // Immediate check on load
+            loadAdmissionAlerts();
+
+            // Background automated recursive polling every 2 minutes
+            setInterval(function () {
+                loadAdmissionAlerts();
+            }, 120000);
+        });
+    </script>
 </body>
 </html>

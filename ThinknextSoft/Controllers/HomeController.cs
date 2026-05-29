@@ -23,98 +23,20 @@ namespace ThinknextSoft.Controllers
         {
             return View();
         }
-        //    [AllowAnonymous]
-        //    [HttpPost]
-        //    public async Task<IActionResult> Login(long username, string password)
-        //    {
-        //        var user = await _context.UserMaster
-        //            .FirstOrDefaultAsync(u => u.UserName == username && u.Password == password);
 
-        //        if (user == null)
-        //        {
-        //            ViewBag.Message = "Invalid credentials!";
-        //            return View();
-        //        }
-
-        //        string? cookieSessionId = HttpContext.Request.Cookies["UserSessionId"];
-
-        //        await _context.SaveChangesAsync();
-
-        //        // Cookie auth
-        //        var claims = new List<Claim>
-        //{
-        //    new Claim(ClaimTypes.Name, user.UserName.ToString()),
-        //    new Claim(ClaimTypes.Role, user.Role ?? "")
-        //};
-
-        //        var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
-        //        var principal = new ClaimsPrincipal(identity);
-        //        await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, principal);
-
-        //        //  Store session values
-        //        HttpContext.Session.SetString("UserID", user.UserName.ToString());
-        //     //   HttpContext.Session.SetString("Uservalue", user.user.ToString());
-        //        HttpContext.Session.SetString("UserRole", user.Role ?? "");
-        //        HttpContext.Session.SetString("CollegeName", user.CollegeName ?? "");
-        //        HttpContext.Session.SetString("LoginType", user.LoginType ?? "");
-
-        //        // Optional: Force commit
-        //        await HttpContext.Session.CommitAsync();
-
-        //        if (user.Role == "Viewer")
-        //        {
-        //            return RedirectToAction("Accountstatuspdf", "AccountStatus");
-        //        }
-        //        if (user.Role == "Viewerk")
-        //        {
-        //            return RedirectToAction("Accountstatuspdf", "AccountStatus");
-        //        }
-
-        //        if (user.Role == "SecondSupervisor")
-        //        {
-        //            return RedirectToAction("AdmissionForm", "Admission");
-        //        }
-
-        //        if (user.Role == "EmailViewer")
-        //        {
-        //            return RedirectToAction("Searchall", "Search");
-        //        }
-        //        if (user.Role == "updateemp")
-        //        {
-        //            return RedirectToAction("Index", "UpdateEmp");
-        //        }
-
-        //        if (user.Role == "Editor")
-        //        {
-        //            return RedirectToAction("CreditDebitFee", "CreditDebitFee");
-        //        }
-
-
-        //        else
-        //        {
-        //            return RedirectToAction("AdmissionForm", "Admission");
-        //        }
-
-        //    }
-
-
-        [AllowAnonymous]
 
         [HttpGet]
         public async Task<IActionResult> GetAdmissionAlerts()
         {
             DateTime today = DateTime.Today;
-
-            // TESTING
-            // DateTime targetDate = today.AddDays(+4);
-
-            // ORIGINAL
             DateTime targetDate = today.AddDays(-2);
 
             var students = await _context.Admissions
                 .Where(x =>
                     x.AdmissionDate.HasValue &&
-                    x.AdmissionDate.Value.Date == targetDate.Date
+                    x.AdmissionDate.Value.Date == targetDate.Date &&
+                    // Filter: Sirf wahi students dikhein jinka admission status abhi tak "Joined" nahi hua hai
+                    (x.AdmissionStatus == null || x.AdmissionStatus != "Joined")
                 )
                 .OrderByDescending(x => x.IDNo)
                 .Select(x => new
@@ -129,6 +51,49 @@ namespace ThinknextSoft.Controllers
             return Json(students);
         }
 
+        [HttpPost]
+        public IActionResult UpdateAdmissionStatus(long idNo, string status, DateTime? newDate)
+        {
+            try
+            {
+                var student = _context.Admissions.FirstOrDefault(x => x.IDNo == idNo);
+
+                if (student != null)
+                {
+                    if (status == "Rescheduled" && newDate.HasValue)
+                    {
+                        // Proof ke liye: Purani date ko hum ek text string bana kar store kar lete hain
+                        string originalDateStr = student.AdmissionDate.HasValue
+                            ? student.AdmissionDate.Value.ToString("yyyy-MM-dd")
+                            : "N/A";
+
+                        // Aapke model ke existing text column 'GroupName' mein proof save kar rahe hain
+                        student.GroupName = $"Rescheduled. Original Date was: {originalDateStr}";
+
+                        // Ab main AdmissionDate ko hi badal kar new pick ki hui date set kar rahe hain
+                        student.AdmissionDate = newDate.Value;
+
+                        // Status ko "Rescheduled" ya NULL hi rehne dein taaki us date par dubara alert aaye
+                        // Agar aap status NULL rakhenge, toh pichli date se record hat jayega aur nayi date par automatic dikhega
+                        student.AdmissionStatus = null;
+                    }
+                    else
+                    {
+                        // "Joined" ya "Not Joined" ke liye status save karein
+                        student.AdmissionStatus = status;
+                    }
+
+                    _context.SaveChanges();
+                    return Json(new { success = true, message = "Status updated successfully!" });
+                }
+
+                return Json(new { success = false, message = "Student not found." });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = ex.Message });
+            }
+        }
 
 
         [AllowAnonymous]

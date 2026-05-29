@@ -75,7 +75,7 @@ app.UseAuthorization();
 app.MapControllerRoute(
     name: "default",
 //pattern: "{controller=certificatestuden}/{action=Certificate}/{id?}"
-pattern: "{controller=PaymentConfirm}/{action=Index}/{id?}"
+pattern: "{controller=Home}/{action=Login}/{id?}"
 
 );
 

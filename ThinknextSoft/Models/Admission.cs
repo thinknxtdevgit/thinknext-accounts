@@ -91,9 +91,11 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 
         [Column("Image")]
-        public byte[]? Image { get; set; }  
+        public byte[]? Image { get; set; }
 
-
+        [Column("AdmissionStatus")]
+        [Display(Name = "Admission Status")]
+        public string? AdmissionStatus { get; set; }
 
 
 
