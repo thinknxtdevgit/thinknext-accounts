@@ -29,26 +29,65 @@ namespace ThinknextSoft.Controllers
         public async Task<IActionResult> GetAdmissionAlerts()
         {
             DateTime today = DateTime.Today;
+
             DateTime targetDate = today.AddDays(-2);
 
-            var students = await _context.Admissions
+            var students = await _context.Admissions.ToListAsync();
+
+            var filteredStudents = students
                 .Where(x =>
-                    x.AdmissionDate.HasValue &&
-                    x.AdmissionDate.Value.Date == targetDate.Date &&
-                    // Filter: Sirf wahi students dikhein jinka admission status abhi tak "Joined" nahi hua hai
-                    (x.AdmissionStatus == null || x.AdmissionStatus != "Joined")
-                )
+                {
+                    DateTime finalDate;
+
+                    // RESCHEDULE DATE EXISTS
+                    if (!string.IsNullOrWhiteSpace(x.GroupName))
+                    {
+                        string lastDate =
+                            x.GroupName
+                            .Split(',')
+                            .Last()
+                            .Trim();
+
+                        if (!DateTime.TryParse(lastDate, out finalDate))
+                            return false;
+                    }
+                    else
+                    {
+                        // ORIGINAL ADMISSION DATE
+                        if (x.AdmissionDate == null)
+                            return false;
+
+                        finalDate = Convert.ToDateTime(x.AdmissionDate);
+                    }
+
+                    bool validStatus =
+                        string.IsNullOrWhiteSpace(x.AdmissionStatus)
+                        ||
+                        (
+                            x.AdmissionStatus != "Joined"
+                            &&
+                            x.AdmissionStatus != "Not Joined"
+                        );
+
+                    return
+                        finalDate.Date == targetDate.Date
+                        &&
+                        validStatus;
+                })
                 .OrderByDescending(x => x.IDNo)
                 .Select(x => new
                 {
                     x.StudentName,
                     x.IDNo,
                     x.Course,
-                    x.StudentMobileNo
+                    x.StudentMobileNo,
+                    x.AdmissionStatus,
+                    x.AdmissionDate,
+                    x.GroupName
                 })
-                .ToListAsync();
+                .ToList();
 
-            return Json(students);
+            return Json(filteredStudents);
         }
 
         [HttpPost]
@@ -56,44 +95,66 @@ namespace ThinknextSoft.Controllers
         {
             try
             {
-                var student = _context.Admissions.FirstOrDefault(x => x.IDNo == idNo);
+                var student = _context.Admissions
+                    .FirstOrDefault(x => x.IDNo == idNo);
 
                 if (student != null)
                 {
                     if (status == "Rescheduled" && newDate.HasValue)
                     {
-                        // Proof ke liye: Purani date ko hum ek text string bana kar store kar lete hain
-                        string originalDateStr = student.AdmissionDate.HasValue
-                            ? student.AdmissionDate.Value.ToString("yyyy-MM-dd")
-                            : "N/A";
+                        string formattedDate =
+                            newDate.Value.ToString("yyyy-MM-dd HH:mm:ss");
 
-                        // Aapke model ke existing text column 'GroupName' mein proof save kar rahe hain
-                        student.GroupName = $"Rescheduled. Original Date was: {originalDateStr}";
+                        string existingDates =
+                            Convert.ToString(student.GroupName);
 
-                        // Ab main AdmissionDate ko hi badal kar new pick ki hui date set kar rahe hain
-                        student.AdmissionDate = newDate.Value;
+                        // First reschedule
+                        if (string.IsNullOrWhiteSpace(existingDates))
+                        {
+                            student.GroupName = formattedDate;
+                        }
+                        else
+                        {
+                            // Append new date
+                            student.GroupName =
+                                existingDates + "," + formattedDate;
+                        }
 
-                        // Status ko "Rescheduled" ya NULL hi rehne dein taaki us date par dubara alert aaye
-                        // Agar aap status NULL rakhenge, toh pichli date se record hat jayega aur nayi date par automatic dikhega
-                        student.AdmissionStatus = null;
+                        student.AdmissionStatus = "Rescheduled";
                     }
                     else
                     {
-                        // "Joined" ya "Not Joined" ke liye status save karein
                         student.AdmissionStatus = status;
                     }
 
                     _context.SaveChanges();
-                    return Json(new { success = true, message = "Status updated successfully!" });
+
+                    return Json(new
+                    {
+                        success = true,
+                        message = "Updated successfully"
+                    });
                 }
 
-                return Json(new { success = false, message = "Student not found." });
+                return Json(new
+                {
+                    success = false,
+                    message = "Student not found"
+                });
             }
             catch (Exception ex)
             {
-                return Json(new { success = false, message = ex.Message });
+                return Json(new
+                {
+                    success = false,
+                    message = ex.Message
+                });
             }
         }
+
+
+
+
 
 
         [AllowAnonymous]
