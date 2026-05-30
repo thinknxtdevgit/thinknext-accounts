@@ -190,7 +190,7 @@ namespace ThinknextSoft.Controllers
             HttpContext.Session.SetString("UserRole", user.Role ?? "");
             HttpContext.Session.SetString("CollegeName", user.CollegeName ?? "");
             HttpContext.Session.SetString("LoginType", user.LoginType ?? "");
-
+            HttpContext.Session.SetString("ShowAdmissionPopup", "true");
             await HttpContext.Session.CommitAsync();
 
             // ================= DB BASED REDIRECT (NO IF ELSE) =================
@@ -204,6 +204,29 @@ namespace ThinknextSoft.Controllers
 
             // fallback
             return RedirectToAction("Login", "Home");
+        }
+
+
+
+        [HttpGet]
+        public IActionResult ShouldShowAdmissionPopup()
+        {
+            var showPopup = HttpContext.Session.GetString("ShowAdmissionPopup");
+
+            if (showPopup == "true")
+            {
+                HttpContext.Session.SetString("ShowAdmissionPopup", "false");
+
+                return Json(new
+                {
+                    show = true
+                });
+            }
+
+            return Json(new
+            {
+                show = false
+            });
         }
         public IActionResult AccessDenied()
         {

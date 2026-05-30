@@ -311,17 +311,16 @@
                 }
             });
         }
-        // DOM Ready hotey hi automatic trigger
         $(document).ready(function () {
-            console.log("CreditDebitFee view fully initialized. Starting alerts...");
 
-            // Immediate check on load
-            loadAdmissionAlerts();
+            $.get('/Home/ShouldShowAdmissionPopup', function (res) {
 
-            // Background automated recursive polling every 2 minutes
-            setInterval(function () {
-                loadAdmissionAlerts();
-            }, 3600000);
+                if (res.show) {
+                    loadAdmissionAlerts();
+                }
+
+            });
+
         });
     </script>
 </body>
