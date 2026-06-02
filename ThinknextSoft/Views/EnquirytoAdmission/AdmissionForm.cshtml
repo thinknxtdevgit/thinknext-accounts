@@ -207,7 +207,10 @@
         </div>
         <div class="col-md-3">
             <label>Qualification:</label>
-            <select asp-for="Qualification" asp-items="ViewBag.Qualification" class="form-control dropdown-select" required>  <option value="">-- Select Companies --</option></select>
+            <input asp-for="Qualification"
+                   class="form-control"
+                    />
+            @* <select asp-for="Qualification" asp-items="ViewBag.Qualification" class="form-control dropdown-select" required>  <option value="">-- Select Companies --</option></select> *@
         </div>
     </div>
 

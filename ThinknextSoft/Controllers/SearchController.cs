@@ -24,11 +24,14 @@ namespace ThinknextSoft.Controllers
 
         // ================= NORMAL SEARCH =================
         [HttpPost]
-        public async Task<IActionResult> Searchall(string searchColumn, string searchValue)
+        public async Task<IActionResult> Searchall(
+         string searchColumn,
+         string searchValue,
+         DateTime? startDate,
+         DateTime? endDate)
         {
             string role = HttpContext.Session.GetString("UserRole") ?? "";
 
-            // EmailViewer cannot access normal search
             if (role == "EmailViewer")
             {
                 return Json(new
@@ -38,58 +41,38 @@ namespace ThinknextSoft.Controllers
                 });
             }
 
-            if (string.IsNullOrEmpty(searchColumn) ||
-                string.IsNullOrEmpty(searchValue))
-            {
-                return Json(new
-                {
-                    success = true,
-                    data = new List<object>()
-                });
-            }
-
-            // Allowed columns security
             var allowedColumns = new HashSet<string>
-            {
-                "Session",
-                "StudentName",
-                "FatherName",
-                "FatherMobileNo",
-                "StudentMobileNo",
-                "Course",
-                "Qualification",
-                "CollegeName",
-                "StudentCollegeName",
-                "TrainingMode",
-                "TrainingBatch",
-                "BatchCode",
-                "EmailID"
-            };
+    {
+        "Session",
+        "StudentName",
+        "FatherName",
+        "FatherMobileNo",
+        "StudentMobileNo",
+        "Course",
+        "Qualification",
+        "CollegeName",
+        "StudentCollegeName",
+        "TrainingMode",
+        "TrainingBatch",
+        "BatchCode",
+        "EmailID"
+    };
 
-            if (!allowedColumns.Contains(searchColumn))
-            {
-                return Json(new
-                {
-                    success = false,
-                    message = "Invalid column"
-                });
-            }
-
-            string sql = $@"
-                SELECT
-                    Session,
-                    IDNo,
-                    StudentName,
-                    FatherName,
-                    StudentCollegeName,
-                    Course,
-                    TrainingMode,
-                    BatchCode,
-                    EmailID
-                FROM Admissions
-                WHERE {searchColumn} LIKE @searchValue";
-
-            List<object> results = new();
+            string sql = @"
+        SELECT
+            Session,
+            IDNo,
+            StudentName,
+            FatherName,
+            StudentCollegeName,
+            Qualification,
+            Course,
+            TrainingMode,
+            EmailID,
+            TrainingBatch,
+            RigistationDate
+        FROM Admissions
+        WHERE 1 = 1 ";
 
             using var conn = _context.Database.GetDbConnection();
 
@@ -97,15 +80,49 @@ namespace ThinknextSoft.Controllers
 
             using var cmd = conn.CreateCommand();
 
+            // Search Filter
+            if (!string.IsNullOrWhiteSpace(searchValue)
+                && !string.IsNullOrWhiteSpace(searchColumn)
+                && allowedColumns.Contains(searchColumn))
+            {
+                sql += $" AND {searchColumn} LIKE @searchValue";
+
+                var searchParam = cmd.CreateParameter();
+                searchParam.ParameterName = "@searchValue";
+                searchParam.Value = "%" + searchValue.Trim() + "%";
+
+                cmd.Parameters.Add(searchParam);
+            }
+
+            // Start Date Filter
+            if (startDate.HasValue)
+            {
+                sql += " AND CAST(RigistationDate AS DATE) >= @startDate";
+
+                var startParam = cmd.CreateParameter();
+                startParam.ParameterName = "@startDate";
+                startParam.Value = startDate.Value.Date;
+
+                cmd.Parameters.Add(startParam);
+            }
+
+            // End Date Filter
+            if (endDate.HasValue)
+            {
+                sql += " AND CAST(RigistationDate AS DATE) <= @endDate";
+
+                var endParam = cmd.CreateParameter();
+                endParam.ParameterName = "@endDate";
+                endParam.Value = endDate.Value.Date;
+
+                cmd.Parameters.Add(endParam);
+            }
+
+            sql += " ORDER BY RigistationDate DESC";
+
             cmd.CommandText = sql;
 
-            var param = cmd.CreateParameter();
-
-            param.ParameterName = "@searchValue";
-
-            param.Value = "%" + searchValue + "%";
-
-            cmd.Parameters.Add(param);
+            List<object> results = new();
 
             using var reader = await cmd.ExecuteReaderAsync();
 
@@ -114,9 +131,10 @@ namespace ThinknextSoft.Controllers
                 results.Add(new
                 {
                     session = reader["Session"]?.ToString(),
+
                     idNo = reader["IDNo"] != DBNull.Value
-                            ? Convert.ToInt64(reader["IDNo"])
-                            : 0,
+                        ? Convert.ToInt64(reader["IDNo"])
+                        : 0,
 
                     studentName = reader["StudentName"]?.ToString(),
 
@@ -124,14 +142,20 @@ namespace ThinknextSoft.Controllers
 
                     studentCollegeName = reader["StudentCollegeName"]?.ToString(),
 
+                    qualification = reader["Qualification"]?.ToString(),
+
                     course = reader["Course"]?.ToString(),
 
                     trainingMode = reader["TrainingMode"]?.ToString(),
 
-                    batchCode = reader["BatchCode"]?.ToString(),
+                    emailId = reader["EmailID"]?.ToString(),
 
-                    // IMPORTANT
-                    emailId = reader["EmailID"]?.ToString()
+                    trainingBatch = reader["TrainingBatch"]?.ToString(),
+
+                    rigistationDate = reader["RigistationDate"] != DBNull.Value
+                        ? Convert.ToDateTime(reader["RigistationDate"])
+                            .ToString("dd/MM/yyyy")
+                        : ""
                 });
             }
 
@@ -245,88 +269,5 @@ namespace ThinknextSoft.Controllers
         }
 
 
-
-
-
-
-        //[HttpPost]
-        //public async Task<IActionResult> GetLedgerSummaryByEmail(string emailId)
-        //{
-        //    string role = HttpContext.Session.GetString("UserRole") ?? "";
-
-        //    // Only EmailViewer allowed
-        //    if (role != "EmailViewer")
-        //    {
-        //        return Json(new
-        //        {
-        //            success = false,
-        //            message = "Access Denied"
-        //        });
-        //    }
-
-        //    if (string.IsNullOrEmpty(emailId))
-        //    {
-        //        return Json(new
-        //        {
-        //            success = false,
-        //            message = "Email required"
-        //        });
-        //    }
-
-        //    // Find student by email
-        //    var student = await _context.Admissions
-        //        .FirstOrDefaultAsync(x => x.EmailID == emailId);
-
-        //    if (student == null)
-        //    {
-        //        return Json(new
-        //        {
-        //            success = false,
-        //            message = "Student not found"
-        //        });
-        //    }
-
-        //    long idNo = student.IDNo;
-
-        //    // Get ledger
-        //    var ledger = _context.Ledger
-        //        .Where(x => x.IDNo == idNo);
-
-        //    decimal totalDebit =
-        //        await ledger.SumAsync(x => (decimal?)x.Debit) ?? 0;
-
-        //    decimal totalCredit =
-        //        await ledger.SumAsync(x => (decimal?)x.Credit) ?? 0;
-
-        //    decimal balance = totalDebit - totalCredit;
-
-        //    return Json(new
-        //    {
-        //        success = true,
-
-        //        data = new
-        //        {
-        //            idNo = student.IDNo,
-
-        //            studentName = student.StudentName,
-
-        //            fatherName = student.FatherName,
-
-        //            fatherMobileNo = student.FatherMobileNo,
-
-        //            studentMobileNo = student.StudentMobileNo,
-
-        //            course = student.Course,
-
-        //            emailId = student.EmailID,
-
-        //            totalDebit = totalDebit,
-
-        //            totalCredit = totalCredit,
-
-        //            balance = balance
-        //        }
-        //    });
-        //}
     }
 }

@@ -20,6 +20,8 @@ namespace ThinknextSoft.Controllers
         {
             _context = context;
         }
+
+
         [HttpPost]
         public JsonResult AddSession([FromBody] SessionModel model)
         {
@@ -54,6 +56,13 @@ namespace ThinknextSoft.Controllers
                 return Json(new { success = false, message = $"Error occurred: {ex.Message}" });
             }
         }
+
+        [HttpGet]
+        public IActionResult Confirm()
+        {
+            return View();
+        }
+
         [HttpPost]
         public IActionResult AddINSTALLMENT([FromBody] MasterInstallment model)
         {
@@ -1495,6 +1504,7 @@ namespace ThinknextSoft.Controllers
         {
             return View();
         }
+   
 
 
 

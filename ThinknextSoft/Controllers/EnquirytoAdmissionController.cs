@@ -640,12 +640,12 @@ namespace ThinknextSoft.Controllers
                  
                     model.FatherMobileNo = enquiry.MobileNumber;
                     model.EmailID = enquiry.Email;
-                    model.Course = enquiry.Course;
+                    model.Qualification = enquiry.Course;
                     model.StudentMobileNo = enquiry.MobileNumber;
                     model.TrainingBatch = enquiry.TrainingDuration;
                     model.CorrespondanceAddress = enquiry.Address;
                     model.StudentCollegeName = enquiry.CollegeName;
-                    model.Qualification = enquiry.EduBackground;
+                    //model.Qualification = enquiry.EduBackground;
                     model.StudentStatus = enquiry.TrainingType;
                     model.Gender = enquiry.Gender;
                     model.AdmissionDate = DateTime.Now;

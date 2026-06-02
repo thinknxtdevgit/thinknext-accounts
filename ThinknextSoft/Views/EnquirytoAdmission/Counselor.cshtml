@@ -168,7 +168,7 @@
     </div>
 
     <div class="mt-4 text-center">
-        <button type="submit" class="btn btn-success">Update</button>
+        <button type="submit" class="btn btn-success" id="btnUpdate">Update</button>
         <a asp-action="List" class="btn btn-secondary">Back</a>
     </div>
 </form>
@@ -181,6 +181,20 @@
     <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
 
     <script>
+
+        $("#btnUpdate").click(function (e) {
+
+            var amount = $("#Amount_To_Pay").val();
+
+            if (!confirm("Are you sure the Amount To Pay(" + amount + ") is correct ? Once saved, the enquiry will be updated.")) {
+
+                e.preventDefault();
+                return false;
+            }
+
+        });
+
+
         $(document).ready(function () {
             // Initialize Select2 once
             $('#CoursesInterestedIn').select2({

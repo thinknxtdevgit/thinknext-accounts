@@ -1,0 +1,171 @@
+﻿@model ThinknextSoft.Models.StudentAdmissionDto
+@{
+    ViewData["Title"] = "Student Admission Form";
+}
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+
+<style>
+    .form-wrapper {
+        min-height: 80vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+    }
+
+    .form-container {
+        background: #ffffff;
+        border-radius: 16px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+        padding: 40px;
+        max-width: 600px;
+        width: 100%;
+        border: 1px solid #e2e8f0;
+    }
+
+    .form-header {
+        margin-bottom: 30px;
+        text-align: center;
+    }
+
+        .form-header h2 {
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 8px;
+        }
+
+        .form-header p {
+            color: #718096;
+            font-size: 14px;
+        }
+
+    .form-label {
+        font-weight: 500;
+        color: #4a5568;
+        font-size: 14px;
+        margin-bottom: 8px;
+    }
+
+    .form-control {
+        border: 1.5px solid #e2e8f0;
+        border-radius: 8px;
+        padding: 10px 14px;
+        font-size: 15px;
+        color: #2d3748;
+        transition: all 0.2s ease;
+    }
+
+        .form-control:focus {
+            border-color: #4f46e5;
+            box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.1);
+            outline: none;
+        }
+
+    .btn-submit {
+        background-color: #4f46e5;
+        border: none;
+        color: white;
+        padding: 12px;
+        font-size: 16px;
+        font-weight: 500;
+        border-radius: 8px;
+        width: 100%;
+        margin-top: 15px;
+        transition: background-color 0.2s ease, transform 0.1s ease;
+    }
+
+        .btn-submit:hover {
+            background-color: #4338ca;
+        }
+
+        .btn-submit:active {
+            transform: scale(0.98);
+        }
+</style>
+
+<div class="form-wrapper">
+    <div class="form-container">
+        <div class="form-header">
+            <h2>Student Admission Form</h2>
+            <p>Please enter the details below to register the student</p>
+        </div>
+
+        <form id="admissionForm" autocomplete="off">
+            <div class="mb-4">
+                <label class="form-label">Student Name</label>
+                <input type="text" class="form-control" id="studentName" placeholder="Enter full name" required>
+            </div>
+
+            <div class="mb-4">
+                <label class="form-label">Father's Name</label>
+                <input type="text" class="form-control" id="fatherName" placeholder="Enter father's name" required>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 mb-4">
+                    <label class="form-label">Joining Date</label>
+                    <input type="date" class="form-control" id="joiningDate" required>
+                </div>
+
+                <div class="col-md-6 mb-4">
+                    <label class="form-label">Duration</label>
+                    <input type="text" class="form-control" id="duration" placeholder="e.g., 6 Months" required>
+                </div>
+            </div>
+
+            <div class="mb-4">
+                <label class="form-label">Course</label>
+                <input type="text" class="form-control" id="course" placeholder="Enter course name" required>
+            </div>
+
+            <button type="submit" class="btn-submit" id="btnSubmit">Submit Details</button>
+        </form>
+    </div>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<script>
+    $(document).ready(function () {
+        $('#admissionForm').on('submit', function (e) {
+            e.preventDefault(); // पेज लोड होने से रोकें
+
+            var $submitBtn = $('#btnSubmit');
+            $submitBtn.prop('disabled', true).text('Saving...');
+
+            // डेटा ऑब्जेक्ट बनाना
+            var formData = {
+                studentName: $('#studentName').val(),
+                fatherName: $('#fatherName').val(),
+                joiningDate: $('#joiningDate').val(),
+                duration: $('#duration').val(),
+                course: $('#course').val()
+            };
+
+            // jQuery AJAX कॉल
+            $.ajax({
+                url: '/Student/SubmitAdmission',
+                type: 'POST',
+                contentType: 'application/json; charset=utf-8',
+                data: JSON.stringify(formData),
+                success: function (result) {
+                    if (result.success) {
+                        alert(result.message);
+                        $('#admissionForm')[0].reset(); // फॉर्म खाली करें
+                    } else {
+                        alert('Error: ' + result.message);
+                    }
+                },
+                error: function (xhr, status, error) {
+                    console.error('Submission Error:', error);
+                    alert('कुछ तकनीकी खराबी आ गई है। कृपया दोबारा कोशिश करें।');
+                },
+                complete: function () {
+                    // यह ब्लॉक हमेशा चलेगा (चाहे Success हो या Error)
+                    $submitBtn.prop('disabled', false).text('Submit Details');
+                }
+            });
+        });
+    });
+</script>
