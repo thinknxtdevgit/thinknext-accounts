@@ -37,5 +37,42 @@ namespace ThinknextSoft.Services
             mailMessage.To.Add(toEmail);
             await smtpClient.SendMailAsync(mailMessage);
         }
+
+        public async Task SendEmailWithAttachmentAsync(
+           string toEmail,
+           string subject,
+           string message,
+           Stream fileStream,
+           string fileName)
+        {
+            var smtpClient = new SmtpClient(_config["EmailSettings:SmtpServer"])
+            {
+                Port = int.Parse(_config["EmailSettings:Port"]),
+                Credentials = new NetworkCredential(
+                    _config["EmailSettings:Username"],
+                    _config["EmailSettings:Password"]),
+                EnableSsl = true
+            };
+
+            var mailMessage = new MailMessage
+            {
+                From = new MailAddress(
+                    _config["EmailSettings:SenderEmail"],
+                    _config["EmailSettings:SenderName"]),
+                Subject = subject,
+                Body = message,
+                IsBodyHtml = true
+            };
+
+            mailMessage.To.Add(toEmail);
+
+            if (fileStream != null)
+            {
+                mailMessage.Attachments.Add(
+                    new Attachment(fileStream, fileName));
+            }
+
+            await smtpClient.SendMailAsync(mailMessage);
+        }
     }
 }

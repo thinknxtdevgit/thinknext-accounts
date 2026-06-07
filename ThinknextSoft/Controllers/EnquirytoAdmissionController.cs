@@ -495,8 +495,7 @@ namespace ThinknextSoft.Controllers
         public IActionResult List()
         {
             var data = _context.Enquiries
-                .OrderByDescending(e => e.EnquiryNo)
-                .Take(1000)
+                .OrderByDescending(e => e.EnquiryNo)               
                 .ToList();
 
             return View(data);

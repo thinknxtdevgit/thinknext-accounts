@@ -1,0 +1,277 @@
+﻿@model ThinknextSoft.Models.StudentAdmissionDto
+@{
+    ViewData["Title"] = "Student Admission Form";
+}
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<style>
+    :root {
+        --primary-color: #4f46e5;
+        --primary-hover: #4338ca;
+        --bg-gradient: linear-gradient(135deg, #f0fdf4 0%, #e0e7ff 100%);
+        --text-main: #1e293b;
+        --text-muted: #64748b;
+        --border-color: #cbd5e1;
+    }
+
+    body {
+        font-family: 'Inter', sans-serif;
+        background: var(--bg-gradient);
+        margin: 0;
+        padding: 0;
+    }
+
+    .form-wrapper {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 40px 20px;
+    }
+
+    .form-container {
+        background: #ffffff;
+        border-radius: 24px;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.06);
+        padding: 40px;
+        max-width: 750px;
+        width: 100%;
+        border: 1px solid rgba(255, 255, 255, 0.8);
+    }
+
+    .form-header {
+        margin-bottom: 35px;
+        text-align: center;
+    }
+
+    .form-header h2 {
+        font-weight: 700;
+        color: var(--text-main);
+        margin-bottom: 10px;
+        font-size: 28px;
+        letter-spacing: -0.5px;
+    }
+
+    .form-header p {
+        color: var(--text-muted);
+        font-size: 15px;
+    }
+
+    .form-label {
+        font-weight: 500;
+        color: #475569;
+        font-size: 14px;
+        margin-bottom: 8px;
+        display: block;
+    }
+
+    .form-group-custom {
+        position: relative;
+        margin-bottom: 24px;
+    }
+
+    /* Input Styling with Icons */
+    .form-control-custom {
+        width: 100%;
+        border: 1.5px solid var(--border-color);
+        border-radius: 12px;
+        padding: 12px 16px 12px 42px;
+        font-size: 15px;
+        color: var(--text-main);
+        transition: all 0.25s ease;
+        box-sizing: border-box;
+        background-color: #f8fafc;
+    }
+
+    .form-control-custom:focus {
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.15);
+        outline: none;
+        background-color: #ffffff;
+    }
+
+    .input-icon {
+        position: absolute;
+        left: 16px;
+        top: 42px; /* Adjusted based on label height */
+        color: #94a3b8;
+        font-size: 16px;
+        transition: color 0.25s ease;
+    }
+
+    .form-group-custom:focus-within .input-icon {
+        color: var(--primary-color);
+    }
+
+    /* Flex Grid System for responsiveness */
+    .form-grid {
+        display: flex;
+        flex-wrap: wrap;
+        margin-right: -12px;
+        margin-left: -12px;
+    }
+
+    .col-6 {
+        flex: 0 0 50%;
+        max-width: 50%;
+        padding-right: 12px;
+        padding-left: 12px;
+        box-sizing: border-box;
+    }
+
+    .col-12 {
+        flex: 0 0 100%;
+        max-width: 100%;
+        padding-right: 12px;
+        padding-left: 12px;
+        box-sizing: border-box;
+    }
+
+    .btn-submit {
+        background-color: var(--primary-color);
+        border: none;
+        color: white;
+        padding: 14px;
+        font-size: 16px;
+        font-weight: 600;
+        border-radius: 12px;
+        width: 100%;
+        margin-top: 10px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
+    }
+
+    .btn-submit:hover {
+        background-color: var(--primary-hover);
+        box-shadow: 0 6px 20px rgba(79, 70, 229, 0.35);
+    }
+
+    .btn-submit:active {
+        transform: scale(0.98);
+    }
+
+    .btn-submit:disabled {
+        background-color: #a5b4fc;
+        cursor: not-allowed;
+        box-shadow: none;
+    }
+
+    /* Screen Responsiveness (Media Queries) */
+    @@media (max-width: 768px) {
+        .col-6 {
+            flex: 0 0 100%;
+            max-width: 100%;
+        }
+        .form-container {
+            padding: 30px 20px;
+            margin: 10px;
+        }
+        .form-header h2 {
+            font-size: 24px;
+        }
+    }
+</style>
+
+<div class="form-wrapper">
+    <div class="form-container">
+        <div class="form-header">
+            <h2>Confirmation Letter</h2>
+            <p>Please enter the details below to Confirmation Letter the Employer</p>
+        </div>
+
+        <form id="admissionForm" autocomplete="off">
+            <div class="form-grid">
+                
+                <div class="col-6 form-group-custom">
+                    <label class="form-label">Student Name</label>
+                    <i class="fa-regular fa-user input-icon"></i>
+                    <input type="text" class="form-control-custom" id="studentName" placeholder="Enter full name" required>
+                </div>
+
+                <div class="col-6 form-group-custom">
+                    <label class="form-label">Father's Name</label>
+                    <i class="fa-solid fa-user-friends input-icon"></i>
+                    <input type="text" class="form-control-custom" id="fatherName" placeholder="Enter father's name" required>
+                </div>
+
+                <div class="col-12 form-group-custom">
+                    <label class="form-label">Email ID</label>
+                    <i class="fa-regular fa-envelope input-icon"></i>
+                    <input type="email" class="form-control-custom" id="emailId" placeholder="Enter Email Address" required>
+                </div>
+
+                <div class="col-6 form-group-custom">
+                    <label class="form-label">Joining Date</label>
+                    <i class="fa-regular fa-calendar input-icon"></i>
+                    <input type="date" class="form-control-custom" id="joiningDate" required>
+                </div>
+
+                <div class="col-6 form-group-custom">
+                    <label class="form-label">Duration</label>
+                    <i class="fa-regular fa-clock input-icon"></i>
+                    <input type="text" class="form-control-custom" id="duration" placeholder="e.g., 6 Months" required>
+                </div>
+
+                <div class="col-12 form-group-custom">
+                    <label class="form-label">Course</label>
+                    <i class="fa-solid fa-book-open input-icon"></i>
+                    <input type="text" class="form-control-custom" id="course" placeholder="Enter course name" required>
+                </div>
+
+                <div class="col-12">
+                    <button type="submit" class="btn-submit" id="btnSubmit">
+                        <i class="fa-regular fa-paper-plane" style="margin-right: 8px;"></i> Submit Details
+                    </button>
+                </div>
+
+            </div>
+        </form>
+    </div>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<script>
+    $(document).ready(function () {
+        $('#admissionForm').on('submit', function (e) {
+            e.preventDefault(); 
+
+            var $submitBtn = $('#btnSubmit');
+            $submitBtn.prop('disabled', true).html('<i class="fa-solid fa-spinner fa-spin"></i> Saving...');
+
+            var formData = {
+                studentName: $('#studentName').val(),
+                fatherName: $('#fatherName').val(), 
+                emailId: $('#emailId').val(),
+                joiningDate: $('#joiningDate').val(),
+                duration: $('#duration').val(),
+                course: $('#course').val()
+            };
+
+            $.ajax({
+                url: '/api/confirmApi/submitadmission',
+                type: 'POST',
+                contentType: 'application/json; charset=utf-8',
+                data: JSON.stringify(formData),
+                success: function (result) {
+                    if (result.success) {
+                        alert(result.message);
+                        $('#admissionForm')[0].reset(); 
+                    } else {
+                        alert('Error: ' + result.message);
+                    }
+                },
+                error: function (xhr, status, error) {
+                    console.error('Submission Error:', error);
+                    alert('A technical error occurred. Please try again later.');
+                },
+                complete: function () {
+                    $submitBtn.prop('disabled', false).html('<i class="fa-regular fa-paper-plane" style="margin-right: 8px;"></i> Submit Details');
+                }
+            });
+        });
+    });
+</script>

@@ -57,8 +57,8 @@ namespace ThinknextSoft.Controllers
             }
         }
 
-        [HttpGet]
-        public IActionResult Confirm()
+       
+        public IActionResult pendingstudents()
         {
             return View();
         }

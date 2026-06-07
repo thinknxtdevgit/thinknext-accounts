@@ -16,7 +16,11 @@ namespace ThinknextSoft.Controllers
         {
             _context = context;
         }
-
+        [HttpGet]
+        public IActionResult Confirm()
+        {
+            return View();
+        }
         public IActionResult Index()
         {
             var subjects = _context.Subjects.Include(s => s.Class).Include(s => s.Teacher).ToList();
