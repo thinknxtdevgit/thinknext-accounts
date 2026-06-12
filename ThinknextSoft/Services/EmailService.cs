@@ -39,22 +39,23 @@ namespace ThinknextSoft.Services
         }
 
         public async Task SendEmailWithAttachmentAsync(
-           string toEmail,
-           string subject,
-           string message,
-           Stream fileStream,
-           string fileName)
+      string toEmail,
+      string subject,
+      string message,
+      Stream fileStream,
+      string fileName)
         {
-            var smtpClient = new SmtpClient(_config["EmailSettings:SmtpServer"])
+            using var smtpClient = new SmtpClient(_config["EmailSettings:SmtpServer"])
             {
                 Port = int.Parse(_config["EmailSettings:Port"]),
                 Credentials = new NetworkCredential(
                     _config["EmailSettings:Username"],
                     _config["EmailSettings:Password"]),
-                EnableSsl = true
+                EnableSsl = true,
+                Timeout = 30000
             };
 
-            var mailMessage = new MailMessage
+            using var mailMessage = new MailMessage
             {
                 From = new MailAddress(
                     _config["EmailSettings:SenderEmail"],
@@ -68,6 +69,8 @@ namespace ThinknextSoft.Services
 
             if (fileStream != null)
             {
+                fileStream.Position = 0;
+
                 mailMessage.Attachments.Add(
                     new Attachment(fileStream, fileName));
             }

@@ -307,12 +307,11 @@
         </div>
         <div class="col-md-3 form-group">
             <label>Training Mode:</label>
-            <select name="TrainingMode" class="dropdown-select w-100" required>
-@*                 <option value="">-- Select Training Mode --</option>
- *@              
+          
+                <select asp-for="TrainingMode" class="dropdown-select w-100" required>
                  <option value="">Select</option>
                 <option value="Offline">Offline</option>
-                <option value="Online Live">Online Live</option>
+                <option value="Online">Online</option>
                 <option value="Prerecorded">Prerecorded</option>
             </select>
         </div>

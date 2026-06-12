@@ -472,8 +472,23 @@ namespace ThinknextSoft.Controllers
 
                 if (admission != null)
                 {
-                    model = admission;
+                    //model = admission;
+                    model.StudentStatus = admission.StudentStatus;
+                    model.TrainingMode = admission.TrainingMode;
+                    model.TrainingBatch = admission.TrainingBatch;
 
+                    model.StudentName = admission.StudentName;
+                    model.FatherName = admission.FatherName;
+                    model.StudentMobileNo = admission.StudentMobileNo;
+                    model.FatherMobileNo = admission.FatherMobileNo;
+                    model.EmailID = admission.EmailID;
+                    model.Gender = admission.Gender;
+                    model.Qualification = admission.Qualification;
+                    model.CorrespondanceAddress = admission.CorrespondanceAddress;
+                    model.Course = admission.Course;
+                    model.CollegeName = admission.CollegeName;
+                    model.Session = admission.Session;
+                    model.IDNo = admission.IDNo;
                     // Get all debit ledger rows
                     var ledgerRows = await _context.Ledger
                         .Where(l => l.IDNo == model.IDNo && l.TransactionType == "Debit")

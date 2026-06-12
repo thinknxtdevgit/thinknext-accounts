@@ -6,359 +6,600 @@
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
 
 <style>
-    /* Table basic CSS layout rules */
-    table, th, td {
-        border: 1px solid #ccc;
-        border-collapse: collapse;
-        padding: 7px;
-    }
-
-    #studentsTable {
-        font-weight: 500;
-    }
-
-    /* Fixed Canvas Frame using your exact letter.jpg image */
-    #letterContainer {
-        width: 820px;
-        height: 1160px; /* Locked A4 aspect ratio height */
-        margin: 0 auto;
-        position: relative;
-        background-image: url('/images/letter.jpg'); /* Exact path to your pre-printed image */
-        background-size: 100% 100%;
-        background-repeat: no-repeat;
-        background-color: #ffffff;
-        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    * {
+        margin: 0;
+        padding: 0;
         box-sizing: border-box;
+    }
+
+    body {
+        background: #f3f3f3;
+        font-family: "Times New Roman", serif;
+    }
+
+    /* Fixed A4 size containers for exact PDF mapping */
+    .letter-container {
+        width: 210mm;
+        height: 297mm;
+        min-height: 297mm;
+        max-height: 297mm;
+        background: #fff;
+        margin: 0 auto;
         overflow: hidden;
-        font-family: 'Times New Roman', Times, serif;
-        color: #000000;
-        text-align: left;
+        position: relative;
+        display: flex;
+        flex-direction: column;
     }
 
-    /* --- FIXED AND TESTED PLACEMENT FOR VARIABLES OVER GAPS --- */
-    /* Font weight has been changed from bold to normal (retaining same color and size) 
-       so it matches exactly with the letter format template seamlessly */
+    .top-red {
+        height: 12px;
+        background: #d62525;
+    }
 
-    /* 1. Date: Top Right (Pre-printed "Date:" ke samne) */
-    .var-current-date {
-        position: absolute;
-        left: 655px !important;
-        top: 203px !important;
+    .top-blue {
+        height: 18px;
+        background: #2d6ea8;
+    }
+
+    .header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 20px 30px 10px 30px; /* Tightened bottom padding */
+    }
+
+    .logo-section img {
+        height: 82px;
+    }
+
+    .partner-section {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+    }
+
+        .partner-section img {
+            height: 70px;
+            margin-left: -10px;
+        }
+
+    .letter-info {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 15px; /* Reduced from 30px */
         font-size: 15px;
-        font-weight: normal; /* Bold removed to match layout text */
-        white-space: pre; 
+        font-weight: bold;
+        padding: 0 55px;
     }
 
-    /* 2. Ref: Top Left */
-    .var-ref-no {
-        position: absolute;
-        left: 450px;
-        top: 557px; 
-        font-size: 15px;
-        font-weight: normal; /* Bold removed to match layout text */
+    .title {
+        text-align: center;
+        margin-top: 25px; /* Reduced from 30px */
+        text-decoration: underline;
+        font-size: 34px; /* Slightly adjusted scale */
     }
 
-    /* 3. Student Name: (Dear ke theek aage horizontally aligned) */
-    .var-student-name {
-        position: absolute;
-        left: 123px !important;
-        top: 313px !important;
-        font-size: 16px;
-        font-weight: normal; /* Bold removed to match layout text */
+    .content {
+        margin-top: 25px; /* Reduced from 30px */
+        font-size: 17px;
+        line-height: 1.6; /* Reduced line-height from 1.9 to mimic image 2 */
+        text-align: justify;
+        padding: 0 55px;
+        flex-grow: 0; /* Changed from 1 to stop vertical stretching */
     }
 
-    /* 4. Course Name: (intern/Trainee in... ke baad wale khali space par) */
-    .var-course-name {
-        position: absolute;
-        left: 580px !important;
-        top: 383px !important;
-        font-size: 15px;
-        font-weight: normal; /* Bold removed to match layout text */
+        .content p {
+            margin-bottom: 20px; /* Uniform paragraph blocks */
+        }
+
+    .signature {
+        margin-top: 30px; /* Creates clean space after the last body row */
+        padding: 0;
     }
 
-    /* 5. Joining Date: (joining date will be... ke baad wale run text axis par) */
-    .var-joining-date {
-        position: absolute;
-        left: 261px;
-        top: 418px;
-        font-size: 15px;
-        font-weight: normal; /* Bold removed to match layout text */
-        white-space: pre; 
+        .signature p {
+            margin-bottom: 2px;
+        }
+
+    .awards {
+        margin-top: auto; /* Pushes award banner cleanly to the absolute bottom */
+    }
+
+        .awards img {
+            width: 100%;
+            display: block;
+        }
+
+    .table-container {
+        background: white;
+        padding: 20px;
+        border-radius: 10px;
+        margin-bottom: 30px;
+    }
+
+    .modal-body {
+        padding: 0 !important;
+        background-color: #525659;
+        overflow-x: auto;
+    }
+
+    .modal-content {
+        padding: 0 !important;
+    }
+
+    #letterModal .modal-body {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 20px 0 !important;
     }
 </style>
 
-<div class="container mt-4">
-    <div class="card shadow">
-        <div class="card-header bg-primary text-white">
-            <h4 class="mb-0">Pending Students</h4>
+<div class="container-fluid mt-4">
+    <div class="table-container">
+        <div class="row align-items-center mb-3">
+            <div class="col-md-4">
+                <h3>Pending Students</h3>
+            </div>
+            <div class="col-md-4 d-flex justify-content-md-center align-items-center my-2 my-md-0">
+                <label class="me-2 mb-0">Show</label>
+                <input type="number"
+                       id="rowsPerPageInput"
+                       value="10"
+                       min="1"
+                       class="form-control d-inline-block text-center"
+                       style="width:80px;" />
+                <label class="ms-2 mb-0">Records</label>
+            </div>
+            <div class="col-md-4">
+                <input type="text"
+                       id="searchBox"
+                       class="form-control"
+                       placeholder="Filter by Name, Course or Date..." />
+            </div>
         </div>
 
-        <div class="card-body">
-            <div class="mb-3 d-flex justify-content-between align-items-center">
-                <div>
-                    <label>Show</label>
-                    <input type="number" id="rowsPerPageInput" value="10" min="1" class="form-control d-inline-block" style="width:80px;" />
-                    <label>Records</label>
-                </div>
-                <div>
-                    <input type="text" id="searchBox" class="form-control" placeholder="Filter..." />
-                </div>
-            </div>
+        <table class="table table-bordered table-striped" id="pendingStudentsTable">
+            <thead class="table-dark">
+                <tr>
+                    <th>Name</th>
+                    <th>Course</th>
+                    <th>Duration</th>
+                    <th>Joining Date</th>
+                    
+                    <th>Email</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody id="studentBody">
+            </tbody>
+        </table>
 
-            <table class="table table-bordered table-striped" id="studentsTable">
-                <thead>
-                    <tr>
-                        <th>EnquiryNo</th>
-                        <th>Student Name</th>
-                        <th>Father Name</th>
-                        <th>Mobile No</th>
-                        <th>Email</th>
-                        <th>Course</th>
-                        <th>Duration</th>
-                        <th>Joining Letter Date</th>
-                        <th>Action</th>
-                    </tr>
-                </thead>
-                <tbody>
-                </tbody>
-            </table>
-
-            <div class="text-center mt-2">
-                <button id="prevBtn" class="btn btn-secondary">Prev</button>
-                <span id="pageInfo" class="mx-2"></span>
-                <button id="nextBtn" class="btn btn-secondary">Next</button>
-            </div>
+        <div class="text-center mt-3">
+            <button id="prevBtn" class="btn btn-secondary btn-sm">Prev</button>
+            <span id="pageInfo" class="mx-3 fw-bold"></span>
+            <button id="nextBtn" class="btn btn-secondary btn-sm">Next</button>
         </div>
     </div>
 </div>
 
-<div class="modal fade" id="sendModal" tabindex="-1">
+<div class="modal fade" id="letterModal" tabindex="-1">
     <div class="modal-dialog modal-xl">
         <div class="modal-content">
-            <div class="modal-header bg-primary text-white">
-                <h5 class="modal-title">Confirmation Letter Preview</h5>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            <div class="modal-header">
+                <h5 class="modal-title">Internship Letter Preview</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
 
-            <div class="modal-body text-center" style="background-color: #f4f6f9; padding: 30px 0; overflow-x: auto;">
-                <input type="hidden" id="studentId" />
-                <input type="hidden" id="email" />
+            <div class="modal-body">
+                <div class="letter-container" id="letterPreview">
+                    <div class="top-red"></div>
+                    <div class="top-blue"></div>
 
-                <div id="letterContainer">
-                    <div class="var-ref-no" id="lblRefNo"></div>
-                    <div class="var-current-date" id="lblLetterDate"></div>
-                    <div class="var-student-name" id="lblStudentName"></div>
-                    <div class="var-course-name" id="lblCourseName"></div>
-                    <div class="var-joining-date" id="lblJoiningDate"></div>
+                    <div class="header">
+                        <div class="logo-section">
+                            <img src="/images/ThinkNEXT-LOGO-NEW.png" />
+                        </div>
+                        <div class="partner-section">
+                            <img src="/images/Google_Partner_Logo.png" />
+                            <img src="/images/facebook_blueprint.png" />
+                            <img src="/images/iisi.jpg" />
+                            <img src="/images/summer-training-in-mohali.jpg" />
+                            <img src="/images/bing_ads_cutout (1).png" />
+                        </div>
+                    </div>
+
+                    <div class="letter-info">
+                        <div>
+                            Ref No : <span id="refNo"></span>
+                        </div>
+                        <div>
+                            Date : <span id="letterDate"></span>
+                        </div>
+                    </div>
+
+                    <h2 class="title">Internship Letter</h2>
+
+                    <div class="content">
+                        <p>Dear <strong id="studentName"></strong></p>
+
+                        <p>
+                            I am writing this letter in response to your application for the Internship/Training in our company.
+                            I am pleased to inform you that you have been selected to join as an Intern/Trainee in <strong id="courseName"></strong>.
+                        </p>
+
+                        <p>
+                            Your joining date will be <strong id="joiningDate"></strong>, you are required to work for minimum <strong id="duration"></strong>,
+                            after which your performance will be evaluated by your supervisor.
+                        </p>
+
+                        <p>
+                            For any queries, you can contact the HR office during regular working hours. We will be glad to assist
+                            you and clarify all your concern.
+                        </p>
+
+                        <p>We wish you a bright future ahead.</p>
+
+                        <div class="signature">
+                            <p>Name - Balwinder Kumar</p>
+                            <p>Designation - Admin Executive</p>
+                            <div style="height: 45px;"></div>
+                            <p>Authorized Signatory</p>
+                        </div>
+                    </div>
+
+                    <div class="awards">
+                        <img src="/images/444bbe87-1d0a-4b49-b65d-455fc1d476a9.png" />
+                    </div>
                 </div>
             </div>
 
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-                <button type="button" class="btn btn-success" id="btnSendLetter">Send Mail</button>
+                <button class="btn btn-success" onclick="sendPdfEmail()">
+                    Send PDF & Email
+                </button>
+                <button class="btn btn-secondary" data-bs-dismiss="modal">
+                    Close
+                </button>
             </div>
         </div>
     </div>
 </div>
+<div class="modal fade" id="updateModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
 
-<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-<script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
+            <div class="modal-header">
+                <h5 class="modal-title">Update Student Details</h5>
+                <button type="button" class="btn-close"
+                        data-bs-dismiss="modal"></button>
+            </div>
 
+            <div class="modal-body">
+
+                <input type="hidden" id="updateId" />
+
+                <div class="mb-3">
+                    <label>Name</label>
+                    <input type="text"
+                           id="updateName"
+                           class="form-control" />
+                </div>
+
+                <div class="mb-3">
+                    <label>Email</label>
+                    <input type="email"
+                           id="updateEmail"
+                           class="form-control" />
+                </div>
+
+                <div class="mb-3">
+                    <label>Course</label>
+                    <input type="text"
+                           id="updateCourse"
+                           class="form-control" />
+                </div>
+
+                <div class="mb-3">
+                    <label>Joining Date</label>
+                    <input type="date"
+                           id="updateJoiningDate"
+                           class="form-control" />
+                </div>
+
+            </div>
+
+            <div class="modal-footer">
+                <button class="btn btn-success"
+                        onclick="saveStudentUpdate()">
+                    Save
+                </button>
+
+                <button class="btn btn-secondary"
+                        data-bs-dismiss="modal">
+                    Close
+                </button>
+            </div>
+
+        </div>
+    </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script>
-    let allRows = [];
-    let filteredRows = [];
-    let currentPage = 1;
-    let rowsPerPage = parseInt($("#rowsPerPageInput").val()) || 10;
 
-    function formatToOrdinalDate(dateString) {
-        if (!dateString || dateString === "0001-01-01") return "";
+    function openUpdateModal(id) {
 
-        let date = new Date(dateString);
-        if (isNaN(date.getTime())) return dateString;
+        let student = students.find(x => x.id == id);
 
-        let day = date.getDate();
-        let monthName = date.toLocaleString('en-US', { month: 'long' });
-        let year = date.getFullYear();
+        if (!student) return;
 
-        let suffix = "th";
-        if (day === 1 || day === 21 || day === 31) suffix = "st";
-        else if (day === 2 || day === 22) suffix = "nd";
-        else if (day === 3 || day === 23) suffix = "rd";
+        document.getElementById("updateId").value = student.id;
+        document.getElementById("updateName").value = student.studentName || '';
+        document.getElementById("updateEmail").value = student.emailId || '';
+        document.getElementById("updateCourse").value = student.course || '';
 
-        let dayStr = String(day).padStart(2, '0');
+        if (student.joiningDate) {
+            let d = new Date(student.joiningDate);
+            document.getElementById("updateJoiningDate").value =
+                d.toISOString().split('T')[0];
+        }
 
-        return `${dayStr}${suffix}  ${monthName}  ${year}`;
+        let modal = new bootstrap.Modal(
+            document.getElementById("updateModal")
+        );
+
+        modal.show();
+    }
+    async function saveStudentUpdate() {
+
+        try {
+
+            const data = {
+                id: document.getElementById("updateId").value,
+                studentName: document.getElementById("updateName").value,
+                emailId: document.getElementById("updateEmail").value,
+                course: document.getElementById("updateCourse").value,
+                joiningDate: document.getElementById("updateJoiningDate").value
+            };
+
+            const response = await fetch(
+                "/api/confirmApi/updatestudent",
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify(data)
+                });
+
+            const result = await response.json();
+
+            if (result.success) {
+
+                alert("Record Updated Successfully");
+
+                bootstrap.Modal.getInstance(
+                    document.getElementById("updateModal")
+                ).hide();
+
+                loadStudents();
+            }
+            else {
+                alert(result.message);
+            }
+
+        }
+        catch (err) {
+            console.error(err);
+            alert("Update Failed");
+        }
     }
 
-    $(document).ready(function () {
-        loadStudents();
 
-        $("#rowsPerPageInput").on("keyup change", function () {
-            let value = parseInt($(this).val());
-            if (!value || value < 1) {
-                $(this).val(10);
-                value = 10;
-            }
-            rowsPerPage = value;
-            currentPage = 1;
-            renderTable();
-        });
 
-        $("#searchBox").on("keyup", function () {
-            let val = $(this).val().toLowerCase();
-            filteredRows = allRows.filter(r =>
-                $(r).text().toLowerCase().includes(val)
+
+
+
+
+
+
+
+
+    let selectedStudentId = 0;
+    let students = [];
+    let currentPage = 1;
+    let rowsPerPage = parseInt(document.getElementById("rowsPerPageInput").value) || 10;
+
+    function previewLetter(id) {
+        selectedStudentId = id;
+        let student = students.find(x => x.id == id);
+        if (!student) return;
+
+        document.getElementById('studentName').innerText = student.studentName || '';
+        document.getElementById('courseName').innerText = student.course || '';
+        document.getElementById('duration').innerText = student.duration || '';
+        document.getElementById('joiningDate').innerText = formatDate(student.joiningDate);
+        document.getElementById('letterDate').innerText = new Date().toLocaleDateString('en-GB');
+        document.getElementById('refNo').innerText = "TNT/C-26/" + student.id;
+
+        var modal = new bootstrap.Modal(document.getElementById('letterModal'));
+        modal.show();
+    }
+
+    async function sendPdfEmail() {
+        try {
+            const { jsPDF } = window.jspdf;
+            const element = document.getElementById("letterPreview");
+
+            element.style.margin = "0";
+            element.style.padding = "0";
+            document.body.style.margin = "0";
+            document.body.style.padding = "0";
+            console.time("PDF Generation");
+            const canvas = await html2canvas(element, {
+                scale: 2,
+                useCORS: true
+            });
+            console.timeEnd("PDF Generation");
+            const imgData = canvas.toDataURL("image/jpeg", 0.8);
+            // const imgData = canvas.toDataURL("image/png");
+            const pdf = new jsPDF({
+                orientation: "portrait",
+                unit: "mm",
+                format: "a4"
+            });
+
+            const imgWidth = 210;
+            const imgHeight = (canvas.height * imgWidth) / canvas.width;
+            pdf.addImage(imgData, "JPEG", 0, 0, imgWidth, imgHeight);
+            // pdf.addImage(imgData, "PNG", 0, 0, imgWidth, imgHeight);
+            const pdfBlob = pdf.output("blob");
+            console.log(
+                "PDF Size MB:",
+                (pdfBlob.size / 1024 / 1024).toFixed(2)
             );
-            currentPage = 1;
-            renderTable();
-        });
+            let formData = new FormData();
+            formData.append("id", selectedStudentId);
+            formData.append("pdfFile", pdfBlob, "InternshipLetter.pdf");
+            console.log("PDF Size MB:", pdfBlob.size / 1024 / 1024);
+            const response = await fetch("/api/confirmApi/sendemail", {
+                method: "POST",
+                body: formData
+            });
 
-        $("#prevBtn").click(function () {
-            if (currentPage > 1) {
-                currentPage--;
-                renderTable();
-            }
-        });
+            const result = await response.json();
 
-        $("#nextBtn").click(function () {
-            if (currentPage < Math.ceil(filteredRows.length / rowsPerPage)) {
-                currentPage++;
-                renderTable();
+            if (result.success) {
+                alert("Email Sent Successfully");
+                loadStudents();
+            } else {
+                alert(result.message);
             }
-        });
-    });
+        } catch (err) {
+            console.error(err);
+            alert("Error Sending Email");
+        }
+    }
+
+    window.onload = function () {
+        loadStudents();
+    };
+
+    function loadStudents() {
+        fetch('/api/confirmApi/pendingstudents')
+            .then(response => response.json())
+            .then(data => {
+                students = data;
+                renderTable();
+            })
+            .catch(error => {
+                console.error(error);
+                alert('Error loading students');
+            });
+    }
 
     function renderTable() {
-        rowsPerPage = parseInt($("#rowsPerPageInput").val()) || 10;
-        let tbody = $("#studentsTable tbody");
-        tbody.empty();
+        rowsPerPage = parseInt(document.getElementById("rowsPerPageInput").value) || 10;
+        let searchValue = document.getElementById("searchBox").value.toLowerCase();
+        let html = '';
+
+        // Filter elements based on Name, Course or Formatted/Raw Joining Date
+        let filteredStudents = students.filter(student => {
+            let name = (student.studentName ?? '').toLowerCase();
+            let course = (student.course ?? '').toLowerCase();
+            let duration = (student.duration ?? '').toLowerCase();
+            let dateFormatted = formatDate(student.joiningDate).toLowerCase();
+
+            return name.includes(searchValue) ||
+                course.includes(searchValue) ||
+                dateFormatted.includes(searchValue);
+        });
 
         let start = (currentPage - 1) * rowsPerPage;
         let end = start + rowsPerPage;
+        let paginatedStudents = filteredStudents.slice(start, end);
 
-        filteredRows.slice(start, end).forEach(r => tbody.append(r));
-
-        $("#pageInfo").text(
-            `Page ${currentPage} / ${Math.max(1, Math.ceil(filteredRows.length / rowsPerPage))}`
-        );
-    }
-
-    function loadStudents() {
-        $.ajax({
-            url: '/api/confirmApi/pendingstudents',
-            type: 'GET',
-            success: function (data) {
-                console.log(data, "data");
-                let tbody = $("#studentsTable tbody");
-                tbody.empty();
-
-                if (data && data.length > 0) {
-                    data.forEach(item => {
-                        let joiningDateRaw = item.joiningDate ? item.joiningDate.split('T')[0] : '';
-                        let displayDate = formatToOrdinalDate(joiningDateRaw);
-
-                        tbody.append(`
-                            <tr>
-                                <td>${item.id}</td>
-                                <td>${item.studentName}</td>
-                                <td>${item.fatherName}</td>
-                                <td>${item.mobileNumber ?? ''}</td>
-                                <td>${item.emailId}</td>
-                                <td>${item.course}</td>
-                                <td>${item.duration}</td>
-                                <td>${displayDate}</td>
-                                <td>
-                                    <button class="btn btn-success btn-sm"
-                                            onclick="previewLetter(
-                                            '${item.id}',
-                                            '${item.studentName}',
-                                            '${item.course}',
-                                            '${joiningDateRaw}',
-                                            '${item.emailId}')">
-                                        Preview Letter
-                                    </button>
-                                </td>
-                            </tr>
-                        `);
-                    });
-
-                    allRows = $("#studentsTable tbody tr").toArray();
-                    filteredRows = allRows;
-                    currentPage = 1;
-                    renderTable();
-                }
-                else {
-                    allRows = [];
-                    filteredRows = [];
-                    tbody.append(`
+        if (paginatedStudents.length > 0) {
+            paginatedStudents.forEach(student => {
+                html += `
                         <tr>
-                            <td colspan="9" class="text-center">No records found</td>
+                            <td>${student.studentName ?? ''}</td>
+                            <td>${student.course ?? ''}</td>
+                                <td>${student.duration ?? ''}</td>
+                            <td>${formatDate(student.joiningDate)}</td>
+                               
+                            <td>${student.emailId ?? ''}</td>
+                            <td>
+                                   <button class="btn btn-warning btn-sm"
+                                            onclick="openUpdateModal(${student.id})">
+                                        Update
+                                    </button>
+                                <button class="btn btn-primary btn-sm" onclick="previewLetter(${student.id})">
+                                    Preview
+                                </button>
+                            </td>
                         </tr>
-                    `);
-                    $("#pageInfo").text("Page 0 / 0");
-                }
-            },
-            error: function () {
-                alert('Data load failed');
-            }
-        });
-    }
-
-    function previewLetter(id, studentName, course, joiningDate, email) {
-        console.log(course, "course");
-        $("#studentId").val(id);
-        $("#email").val(email);
-
-        $("#lblStudentName").text(studentName);
-        $("#lblCourseName").text(course + ".");
-
-        if (joiningDate && joiningDate !== "" && joiningDate !== "0001-01-01") {
-            let formattedJoining = formatToOrdinalDate(joiningDate);
-            $("#lblJoiningDate").text(formattedJoining + ",");
+                    `;
+            });
         } else {
-            $("#lblJoiningDate").text("[Date Not Provided],");
+            html = `<tr><td colspan="5" class="text-center">No records found</td></tr>`;
         }
 
-        let today = new Date();
-        let currentYear = today.getFullYear();
-        let currentMonth = today.getMonth();
-        let currentDay = today.getDate();
+        document.getElementById('studentBody').innerHTML = html;
 
-        let dateStringRaw = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}-${String(currentDay).padStart(2, '0')}`;
-        let formattedCurrentDate = formatToOrdinalDate(dateStringRaw);
-
-        $("#lblLetterDate").text(formattedCurrentDate);
-
-        var myModal = new bootstrap.Modal(document.getElementById('sendModal'));
-        myModal.show();
+        let totalPages = Math.max(1, Math.ceil(filteredStudents.length / rowsPerPage));
+        document.getElementById("pageInfo").innerText = `Page ${currentPage} / ${totalPages}`;
     }
 
-    $('#btnSendLetter').click(function () {
-        var element = document.getElementById('letterContainer');
-
-        html2canvas(element, { scale: 2, useCORS: true }).then(canvas => {
-            canvas.toBlob(function (blob) {
-                var formData = new FormData();
-                formData.append('id', $('#studentId').val());
-                formData.append('email', $('#email').val());
-                formData.append('pdfFile', blob, 'Internship_Letter_' + $('#studentId').val() + '.png');
-
-                $.ajax({
-                    url: '/api/confirmApi/sendemail',
-                    type: 'POST',
-                    data: formData,
-                    processData: false,
-                    contentType: false,
-                    success: function (res) {
-                        alert(res.message);
-                        location.reload();
-                    },
-                    error: function () {
-                        alert("Error processing your request.");
-                    }
-                });
-            }, 'image/png');
-        });
+    // Live Local Filtering Box Event
+    document.getElementById("searchBox").addEventListener("keyup", function () {
+        currentPage = 1; // Reset to page 1 during searches
+        renderTable();
     });
+
+    // Pagination Input Field Event
+    document.getElementById("rowsPerPageInput").addEventListener("input", function () {
+        let value = parseInt(this.value);
+        if (!value || value < 1) {
+            this.value = 10;
+            value = 10;
+        }
+        rowsPerPage = value;
+        currentPage = 1;
+        renderTable();
+    });
+
+    // Pagination Controls
+    document.getElementById("prevBtn").addEventListener("click", function () {
+        if (currentPage > 1) {
+            currentPage--;
+            renderTable();
+        }
+    });
+
+    document.getElementById("nextBtn").addEventListener("click", function () {
+        // dynamic calculation depending on search results
+        let searchValue = document.getElementById("searchBox").value.toLowerCase();
+        let filteredCount = students.filter(student => {
+            return (student.studentName ?? '').toLowerCase().includes(searchValue) ||
+                (student.course ?? '').toLowerCase().includes(searchValue) ||
+                formatDate(student.joiningDate).toLowerCase().includes(searchValue);
+        }).length;
+
+        if (currentPage < Math.ceil(filteredCount / rowsPerPage)) {
+            currentPage++;
+            renderTable();
+        }
+    });
+
+    function formatDate(dateString) {
+        if (!dateString) return '';
+        let date = new Date(dateString);
+        return date.toLocaleDateString('en-GB', {
+            day: '2-digit',
+            month: 'long',
+            year: 'numeric'
+        });
+    }
 </script>

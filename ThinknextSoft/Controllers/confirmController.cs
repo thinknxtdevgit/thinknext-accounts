@@ -77,13 +77,12 @@ namespace ThinknextSoft.Controllers
                 FatherName,
                 MobileNumber,
                 Email,
-                CoursesOpted,
+                CoursesInterestedIn,
                 TrainingDuration,
                 JoiningLetterDate
             FROM Enquiries
-            WHERE ISNULL(EmailSent,0)=0
-            AND Email IS NOT NULL
-            AND Email <> ''
+            WHERE ISNULL(EmailSent,0)=0 order by EnquiryNo desc
+            
         ", conn);
 
                 conn.Open();
@@ -99,7 +98,7 @@ namespace ThinknextSoft.Controllers
                         FatherName = dr["FatherName"]?.ToString(),
                         MobileNumber = dr["MobileNumber"]?.ToString(),
                         EmailId = dr["Email"]?.ToString(),
-                        Course = dr["CoursesOpted"]?.ToString(),
+                        Course = dr["CoursesInterestedIn"]?.ToString(),
                         Duration = dr["TrainingDuration"]?.ToString(),
                         JoiningDate = dr["JoiningLetterDate"] == DBNull.Value
                             ? DateTime.MinValue
@@ -111,10 +110,69 @@ namespace ThinknextSoft.Controllers
             return Ok(students);
         }
 
+        [HttpPost("updatestudent")]
+        public IActionResult UpdateStudent(
+    [FromBody] UpdateStudentDto model)
+        {
+            try
+            {
+                using (SqlConnection conn =
+                       new SqlConnection(_connectionString))
+                {
+                    conn.Open();
+
+                    SqlCommand cmd = new SqlCommand(@"
+                UPDATE Enquiries
+                SET
+                    StudentName = @StudentName,
+                    Email = @Email,
+                    CoursesOpted = @Course,
+                    JoiningLetterDate = @JoiningDate
+                WHERE EnquiryNo = @Id
+            ", conn);
+
+                    cmd.Parameters.AddWithValue(
+                        "@StudentName",
+                        model.StudentName ?? "");
+
+                    cmd.Parameters.AddWithValue(
+                        "@Email",
+                        model.EmailId ?? "");
+
+                    cmd.Parameters.AddWithValue(
+                        "@Course",
+                        model.Course ?? "");
+
+                    cmd.Parameters.AddWithValue(
+                        "@JoiningDate",
+                        model.JoiningDate);
+
+                    cmd.Parameters.AddWithValue(
+                        "@Id",
+                        model.Id);
+
+                    cmd.ExecuteNonQuery();
+                }
+
+                return Ok(new
+                {
+                    success = true,
+                    message = "Updated Successfully"
+                });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new
+                {
+                    success = false,
+                    message = ex.Message
+                });
+            }
+        }
         [HttpPost("sendemail")]
         public async Task<IActionResult> SendEmail(
-     [FromForm] int id,
-     [FromForm] IFormFile pdfFile)
+            [FromForm] int id,
+            [FromForm] IFormFile pdfFile)
         {
             try
             {
@@ -123,25 +181,22 @@ namespace ThinknextSoft.Controllers
 
                 using (SqlConnection conn = new SqlConnection(_connectionString))
                 {
-                    conn.Open();
+                    await conn.OpenAsync();
 
-                    SqlCommand cmd = new SqlCommand(@"
+                    using SqlCommand cmd = new SqlCommand(@"
                 SELECT Email, StudentName
                 FROM Enquiries
-                WHERE EnquiryNo = @Id
-            ", conn);
+                WHERE EnquiryNo = @Id", conn);
 
                     cmd.Parameters.AddWithValue("@Id", id);
 
-                    SqlDataReader dr = cmd.ExecuteReader();
+                    using SqlDataReader dr = await cmd.ExecuteReaderAsync();
 
-                    if (dr.Read())
+                    if (await dr.ReadAsync())
                     {
                         email = dr["Email"]?.ToString();
                         studentName = dr["StudentName"]?.ToString();
                     }
-
-                    dr.Close();
                 }
 
                 if (string.IsNullOrWhiteSpace(email))
@@ -154,55 +209,73 @@ namespace ThinknextSoft.Controllers
                 }
 
                 string body = $@"
-            Dear {studentName},
+Dear {studentName},
 
-            <br/><br/>
+<br/><br/>
 
-            Greetings from ThinkNEXT Systems Private Limited.
+We are pleased to inform you that your confirmation letter has been issued. Please find the attached confirmation letter for your reference.
 
-            <br/><br/>
+<br/><br/>
 
-            We are pleased to inform you that your Confirmation Letter has been approved.
+If you have any questions or need further assistance, please feel free to contact us at 7837402000.
 
-            <br/><br/>
+<br/><br/>
 
-            Please find the attached Confirmation Letter PDF for your reference.
+We wish you all the best in your future endeavors.
 
-            <br/><br/>
+<br/><br/>
 
-            Best Regards,
-            <br/>
-            HR Department
-            <br/>
-            ThinkNEXT Systems Private Limited
-        ";
+Best Regards,
+<br/>
+HR Department
+<br/>
+ThinkNEXT Systems Private Limited
+";
 
-                await _emailService.SendEmailWithAttachmentAsync(
-                    email,
-                    "Confirmation Letter",
-                    body,
-                    pdfFile.OpenReadStream(),
-                    pdfFile.FileName);
-
-                using (SqlConnection conn = new SqlConnection(_connectionString))
+                // PDF memory me copy kar lo
+                byte[] pdfBytes;
+                using (var ms = new MemoryStream())
                 {
-                    conn.Open();
-
-                    SqlCommand updateCmd = new SqlCommand(@"
-                UPDATE Enquiries
-                SET EmailSent = 1
-                WHERE EnquiryNo = @Id
-            ", conn);
-
-                    updateCmd.Parameters.AddWithValue("@Id", id);
-
-                    updateCmd.ExecuteNonQuery();
+                    await pdfFile.CopyToAsync(ms);
+                    pdfBytes = ms.ToArray();
                 }
+
+                // Background email send
+                _ = Task.Run(async () =>
+                {
+                    try
+                    {
+                        using var stream = new MemoryStream(pdfBytes);
+
+                        await _emailService.SendEmailWithAttachmentAsync(
+                            email,
+                            "Confirmation Letter",
+                            body,
+                            stream,
+                            pdfFile.FileName);
+
+                        using SqlConnection conn = new SqlConnection(_connectionString);
+                        await conn.OpenAsync();
+
+                        using SqlCommand updateCmd = new SqlCommand(@"
+                    UPDATE Enquiries
+                    SET EmailSent = 1
+                    WHERE EnquiryNo = @Id", conn);
+
+                        updateCmd.Parameters.AddWithValue("@Id", id);
+
+                        await updateCmd.ExecuteNonQueryAsync();
+                    }
+                    catch (Exception ex)
+                    {
+                        Console.WriteLine(ex.ToString());
+                    }
+                });
 
                 return Ok(new
                 {
                     success = true,
-                    message = "Email sent successfully."
+                    message = "Email queued successfully."
                 });
             }
             catch (Exception ex)

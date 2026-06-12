@@ -1,0 +1,113 @@
+﻿* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background: #f3f3f3;
+    font-family: "Times New Roman", serif;
+}
+
+.letter-container {
+    width: 850px;
+    min-height: 1200px;
+    margin: 20px auto;
+    background: #fff;
+    position: relative;
+}
+
+.top-red {
+    height: 8px;
+    background: #d62525;
+    margin: -20px -55px 0;
+}
+
+.top-blue {
+    height: 3px;
+    background: #2d6ea8;
+    margin: 0 -55px 20px;
+}
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.logo-section img {
+    height: 70px;
+}
+
+.partner-section img {
+    height: 65px;
+    margin-left: 10px;
+}
+
+.letter-info {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 60px;
+    font-size: 14px;
+    font-weight: bold;
+    padding: 20px 55px 40px;
+}
+
+.title {
+    text-align: center;
+    margin-top: 40px;
+    text-decoration: underline;
+    font-size: 38px;
+}
+
+.content {
+    margin-top: 40px;
+    font-size: 18px;
+    line-height: 1.9;
+    text-align: justify;
+    padding: 20px 55px 40px;
+}
+
+    .content p {
+        margin-bottom: 22px;
+    }
+
+.signature {
+    margin-top: 50px;
+    padding: 20px 55px 40px;
+}
+
+    .signature img {
+        width: 160px;
+        display: block;
+        margin-top: 10px;
+    }
+
+.awards {
+    margin-top: 150px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+    .awards img {
+        width: 100%
+    }
+
+.company-name {
+    text-align: center;
+    color: #2f5f8f;
+    font-size: 24px;
+    font-weight: bold;
+    margin-top: 10px;
+}
+
+.footer {
+    background: #d62525;
+    color: #fff;
+    text-align: center;
+    padding: 10px;
+    margin: 10px -55px -40px;
+    font-size: 15px;
+    font-weight: bold;
+}
