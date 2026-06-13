@@ -399,7 +399,7 @@
                             <td></td>
                             <td colspan="2" class="text-end">Total</td>
                             <td>@totalDebit</td>
-                            <td>@totalCredit</td>
+                        <td>@Model.FeeHistory.Sum(x => x.Credit ?? 0)</td>
                             <td>@(totalDebit - totalCredit)</td>
                         </tr>
                     </tbody>

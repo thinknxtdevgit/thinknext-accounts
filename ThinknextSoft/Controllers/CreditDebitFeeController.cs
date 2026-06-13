@@ -337,6 +337,7 @@ namespace ThinknextSoft.Controllers
                         ReceiptNo = input.Ledger.ReceiptNo,
                         ModeOfPayment = input.Ledger.ModeOfPayment,
                         ChequeDraftNo = input.Ledger.ChequeDraftNo,
+                        RefundAmount = input.Ledger.RefundAmount,
                         ChequeDraftBank = input.Ledger.ChequeDraftBank,
                         InstallmentName = installment.InstallmentName,
                         InstallmentPaid = installmentPaidValue.ToString(),
@@ -360,7 +361,8 @@ namespace ThinknextSoft.Controllers
             if (!atLeastOneSaved)
             {
                 // Parse credit amount safely
-                if (decimal.TryParse(Convert.ToString(input.Ledger.Credit), out decimal creditValue) && creditValue > 0)
+                // if (decimal.TryParse(Convert.ToString(input.Ledger.Credit), out decimal creditValue) && creditValue > 0)
+                if (decimal.TryParse(Convert.ToString(input.Ledger.Credit), out decimal creditValue)&& creditValue != 0)
                 {
                     Ledger ledger = new Ledger
                     {
@@ -388,6 +390,7 @@ namespace ThinknextSoft.Controllers
                         ReceiptNo = input.Ledger.ReceiptNo,
                         ModeOfPayment = input.Ledger.ModeOfPayment,
                         ChequeDraftNo = input.Ledger.ChequeDraftNo,
+                        RefundAmount=input.Ledger.RefundAmount,
                         ChequeDraftBank = input.Ledger.ChequeDraftBank,
                         Credit = (int)creditValue
                     };

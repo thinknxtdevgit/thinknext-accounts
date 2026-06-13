@@ -21,6 +21,7 @@
         public decimal Credit { get; set; }  // paid amount
         public decimal Pending { get; set; } // remaining amount
         public long TransactionID { get; set; }
+        public decimal? RefundAmount { get; set; }
 
     }
 

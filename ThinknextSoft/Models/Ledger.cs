@@ -14,7 +14,7 @@ namespace ThinknextSoft.Models
         [Key]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public long TransactionID { get; set; }
-
+        public decimal? RefundAmount { get; set; }
 
         public DateTime? DateEntry { get; set; }
 
