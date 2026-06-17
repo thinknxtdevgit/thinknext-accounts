@@ -27,7 +27,11 @@
         <button type="submit" class="btn btn-primary me-2" id="searchBtn">Search</button>
         <button type="submit" id="btnAll" name="showAll" value="true" class="btn btn-primary me-2">All</button>
 
-        <a asp-action="GetPendingInstallmentsByDate" id="resetBtn" class="btn btn-secondary">Reset</a>
+        <a asp-action="GetPendingInstallmentsByDate" id="resetBtn" class="btn btn-secondary me-2">Reset</a>
+
+        <button type="button" class="btn btn-success me-2" onclick="exportTableToExcel()">
+            Export Excel
+        </button>
     </div>
 
 
@@ -38,7 +42,50 @@
     </div>
 
 </form>
+@{
+    var totalRecords = Model.Count();
+    var totalDebit = Model.Sum(x => x.TotalDebit);
+    var totalCredit = Model.Sum(x => x.TotalCredit);
+    var totalPending = Model.Sum(x => x.PendingFee);
+}
 
+<div class="row mb-3">
+    <div class="col-md-3">
+        <div class="card bg-primary text-white">
+            <div class="card-body">
+                <h6>Total Records</h6>
+                <h4>@totalRecords</h4>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card bg-success text-white">
+            <div class="card-body">
+                <h6>Total Debit</h6>
+                <h4>@totalDebit.ToString("N2")</h4>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card bg-info text-white">
+            <div class="card-body">
+                <h6>Total Credit</h6>
+                <h4>@totalCredit.ToString("N2")</h4>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card bg-danger text-white">
+            <div class="card-body">
+                <h6>Total Pending Fee</h6>
+                <h4>@totalPending.ToString("N2")</h4>
+            </div>
+        </div>
+    </div>
+</div>
 <!-- Result Table -->
 @if (Model != null && Model.Any())
 {
@@ -52,6 +99,8 @@
                 <th>Student Name</th>
                 <th>Father Name</th>
                 <th>Course</th>
+                <th>Mobile No</th>
+                <th>Email</th>
                 <th>Total Debit</th>
                 <th>Total Credit</th>
                 <th>Pending Fee</th>
@@ -66,6 +115,8 @@
                     <td>@item.StudentName</td>
                     <td>@item.FatherName</td>
                     <td>@item.Course</td>
+                    <td>@item.StudentMobileNo</td>
+                    <td>@item.EmailID</td>
                     <td>@item.TotalDebit</td>
                     <td>@item.TotalCredit</td>
                     <td class="text-danger fw-bold">@item.PendingFee</td>
@@ -82,6 +133,14 @@ else
     </div>
 }
 @section Scripts {
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script>
+        function exportTableToExcel() {
+            var table = document.getElementById("installmentTable");
+            var wb = XLSX.utils.table_to_book(table, { sheet: "Pending Installments" });
+            XLSX.writeFile(wb, "PendingInstallments.xlsx");
+        }
+    </script>
     <script>
 
         const btnAll = document.getElementById("btnAll");

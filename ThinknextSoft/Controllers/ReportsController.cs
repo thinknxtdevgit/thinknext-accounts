@@ -87,34 +87,53 @@ namespace ThinknextSoft.Controllers
             ViewBag.ToDate = toDate?.ToString("yyyy-MM-dd");
 
             string sql = @"
-       SELECT 
-            L.IDNo,
-            L.StudentName,
-            L.FatherName,
-            L.Course,
-            SUM(ISNULL(L.Debit, 0)) AS TotalDebit,
-            SUM(ISNULL(L.Credit, 0)) AS TotalCredit,
-            SUM(ISNULL(L.Debit, 0)) - SUM(ISNULL(L.Credit, 0)) AS PendingFee,
-            MAX(L.DateEntry) AS LastTransactionDate
-        FROM Ledger L
-        WHERE 
-            ( @showAll = 'true' 
-              OR (@fromDate IS NULL OR L.DateEntry >= @fromDate)
-              AND (@toDate IS NULL OR L.DateEntry <= @toDate) )
-            AND (
-                 L.FeeCategory = 'Fee'
-                 OR L.OnAccountOf LIKE '%Training Fee%'
-                 OR L.Particulars LIKE '%Training Fee%'
-            )
-        GROUP BY 
-            L.IDNo,
-            L.StudentName,
-            L.FatherName,
-            L.Course
-        HAVING 
-            SUM(ISNULL(L.Debit, 0)) - SUM(ISNULL(L.Credit, 0)) > 0
-        ORDER BY 
-            PendingFee ASC;
+     SELECT 
+    L.IDNo,
+    L.StudentName,
+    L.FatherName,
+    L.Course,
+
+    A.StudentMobileNo,
+    A.EmailID,
+
+    SUM(ISNULL(L.Debit, 0)) AS TotalDebit,
+    SUM(ISNULL(L.Credit, 0)) AS TotalCredit,
+    SUM(ISNULL(L.Debit, 0)) - SUM(ISNULL(L.Credit, 0)) AS PendingFee,
+    MAX(L.DateEntry) AS LastTransactionDate
+
+FROM Ledger L
+LEFT JOIN Admissions A
+    ON L.IDNo = A.IDNo
+
+WHERE 
+(
+    @showAll = 'true'
+    OR
+    (
+        (@fromDate IS NULL OR L.DateEntry >= @fromDate)
+        AND
+        (@toDate IS NULL OR L.DateEntry <= @toDate)
+    )
+)
+AND
+(
+    L.FeeCategory = 'Fee'
+    OR L.OnAccountOf LIKE '%Training Fee%'
+    OR L.Particulars LIKE '%Training Fee%'
+)
+
+GROUP BY
+    L.IDNo,
+    L.StudentName,
+    L.FatherName,
+    L.Course,
+    A.StudentMobileNo,
+    A.EmailID
+
+HAVING
+    SUM(ISNULL(L.Debit, 0)) - SUM(ISNULL(L.Credit, 0)) > 0
+
+ORDER BY PendingFee ASC;
     ";
 
             var pendingInstallments = _context.PendingFeeDTO

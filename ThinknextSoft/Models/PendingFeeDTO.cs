@@ -12,5 +12,7 @@ namespace ThinknextSoft.Models
         public int TotalCredit { get; set; }     // <- changed to int
         public int PendingFee { get; set; }      // <- changed to int
         public DateTime? LastTransactionDate { get; set; }
+        public string? StudentMobileNo { get; set; }
+        public string? EmailID { get; set; }
     }
 }
