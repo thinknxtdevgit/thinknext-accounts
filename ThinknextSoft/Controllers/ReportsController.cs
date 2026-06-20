@@ -87,23 +87,60 @@ namespace ThinknextSoft.Controllers
             ViewBag.ToDate = toDate?.ToString("yyyy-MM-dd");
 
             string sql = @"
-     SELECT 
+SELECT 
+    L.Session,
     L.IDNo,
     L.StudentName,
     L.FatherName,
     L.Course,
+ A.TrainingMode,
+    E.Course AS EnquiryCourse,
 
     A.StudentMobileNo,
+    E.WhatsAppNumber,
     A.EmailID,
+
+    E.PursingStatus,
+    A.StudentCollegeName,
+    A.AdmissionDate,
+    A.TrainingBatch,
 
     SUM(ISNULL(L.Debit, 0)) AS TotalDebit,
     SUM(ISNULL(L.Credit, 0)) AS TotalCredit,
+
     SUM(ISNULL(L.Debit, 0)) - SUM(ISNULL(L.Credit, 0)) AS PendingFee,
+
     MAX(L.DateEntry) AS LastTransactionDate
 
 FROM Ledger L
-LEFT JOIN Admissions A
-    ON L.IDNo = A.IDNo
+
+LEFT JOIN
+(
+    SELECT *
+    FROM
+    (
+        SELECT *,
+        ROW_NUMBER() OVER(PARTITION BY IDNo ORDER BY AdmissionDate DESC) AS rn
+        FROM Admissions
+    ) A1
+    WHERE rn = 1
+) A
+ON L.IDNo = A.IDNo
+
+
+LEFT JOIN
+(
+    SELECT *
+    FROM
+    (
+        SELECT *,
+        ROW_NUMBER() OVER(PARTITION BY MobileNumber ORDER BY EnquiryNo  DESC) AS rn
+        FROM Enquiries
+    ) E1
+    WHERE rn = 1
+) E
+ON A.StudentMobileNo = E.MobileNumber
+
 
 WHERE 
 (
@@ -112,9 +149,11 @@ WHERE
     (
         (@fromDate IS NULL OR L.DateEntry >= @fromDate)
         AND
-        (@toDate IS NULL OR L.DateEntry <= @toDate)
+        (@toDate IS NULL OR L.DateEntry < DATEADD(DAY,1,@toDate))
     )
 )
+
+
 AND
 (
     L.FeeCategory = 'Fee'
@@ -122,21 +161,37 @@ AND
     OR L.Particulars LIKE '%Training Fee%'
 )
 
+
 GROUP BY
+
+    L.Session,
     L.IDNo,
     L.StudentName,
     L.FatherName,
     L.Course,
-    A.StudentMobileNo,
-    A.EmailID
+    A.TrainingMode,
+
+    E.Course,
+
+   A.StudentMobileNo,
+    E.WhatsAppNumber,
+    A.EmailID,
+
+    E.PursingStatus,
+    A.StudentCollegeName,
+    A.AdmissionDate,
+    A.TrainingBatch
+
 
 HAVING
-    SUM(ISNULL(L.Debit, 0)) - SUM(ISNULL(L.Credit, 0)) > 0
+
+    SUM(ISNULL(L.Debit,0)) 
+    -
+    SUM(ISNULL(L.Credit,0)) > 0.01
+
 
 ORDER BY PendingFee ASC;
-    ";
-
-            var pendingInstallments = _context.PendingFeeDTO
+"; var pendingInstallments = _context.PendingFeeDTO
                 .FromSqlRaw(sql,
                     new SqlParameter("@fromDate", (object)fromDate ?? DBNull.Value),
                     new SqlParameter("@toDate", (object)toDate ?? DBNull.Value),

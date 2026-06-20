@@ -5,133 +5,309 @@
     Layout = "~/Views/Shared/_LayoutCreditDebitFee.cshtml";
 }
 
+<style>
+    body {
+        background-color: #f4f6f9;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
 
+    .report-title {
+        font-weight: 700;
+        color: #1e293b;
+        border-bottom: 3px solid #3b82f6;
+        padding-bottom: 6px;
+        display: inline-block;
+        letter-spacing: -0.5px;
+    }
 
-<h2 class="mb-3">Pending Installments Report</h2>
+    /* Filter Section */
+    .filter-card {
+        background: #fff;
+        border-radius: 10px;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.05), 0 1px 2px rgba(0,0,0,0.05);
+        padding: 20px;
+        border: 1px solid #e2e8f0;
+    }
 
-<!-- Filter Form -->
-<form method="get" asp-action="GetPendingInstallmentsByDate" class="row g-3 mb-4">
-    <div class="col-md-3">
-        <label for="fromDate" class="form-label">From Date</label>
-        @* <input type="date" name="fromDate" class="form-control" value="@ViewBag.FromDate" /> *@
+    /* Metric Cards Styling */
+    .metric-card {
+        background: #fff;
+        border: 1px solid #e2e8f0;
+        border-left: 5px solid #ccc;
+        border-radius: 10px;
+        box-shadow: 0 4px 6px -1px rgba(0,0,0,0.02), 0 2px 4px -1px rgba(0,0,0,0.02);
+        transition: all 0.2s ease-in-out;
+    }
 
-        <input type="date" id="fromDate" name="fromDate" class="form-control" value="@ViewBag.FromDate" />
-    </div>
-    <div class="col-md-3">
-        <label for="toDate" class="form-label">To Date</label>
-        @* <input type="date" name="toDate" class="form-control" value="@ViewBag.ToDate" /> *@
-        <input type="date" id="toDate" name="toDate" class="form-control" value="@ViewBag.ToDate" />
+        .metric-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.05);
+        }
 
-    </div>
-    <div class="col-md-3 d-flex align-items-end">
-        <button type="submit" class="btn btn-primary me-2" id="searchBtn">Search</button>
-        <button type="submit" id="btnAll" name="showAll" value="true" class="btn btn-primary me-2">All</button>
+    .card-records {
+        border-left-color: #3b82f6;
+    }
 
-        <a asp-action="GetPendingInstallmentsByDate" id="resetBtn" class="btn btn-secondary me-2">Reset</a>
+    .card-debit {
+        border-left-color: #10b981;
+    }
 
-        <button type="button" class="btn btn-success me-2" onclick="exportTableToExcel()">
-            Export Excel
-        </button>
-    </div>
+    .card-credit {
+        border-left-color: #06b6d4;
+    }
 
+    .card-pending {
+        border-left-color: #ef4444;
+    }
 
-    <div style="display:none">
-        @* <button type="submit" name="showAll" value="true" class="btn btn-primary me-2">All</button> *@
-        <button type="submit" id="btnAll" name="showAll" value="true" class="btn btn-primary me-2">All</button>
+    .metric-title {
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 1.2px;
+        color: #64748b;
+        font-weight: 700;
+    }
 
-    </div>
+    .metric-value {
+        font-size: 1.5rem;
+        font-weight: 800;
+        color: #0f172a;
+        margin-top: 4px;
+    }
 
-</form>
-@{
-    var totalRecords = Model.Count();
-    var totalDebit = Model.Sum(x => x.TotalDebit);
-    var totalCredit = Model.Sum(x => x.TotalCredit);
-    var totalPending = Model.Sum(x => x.PendingFee);
-}
+    /* Professional Table Section */
+    .table-container {
+        background: #fff;
+        border-radius: 10px;
+        box-shadow: 0 4px 6px -1px rgba(0,0,0,0.02), 0 2px 4px -1px rgba(0,0,0,0.02);
+        padding: 20px;
+        border: 1px solid #e2e8f0;
+    }
 
-<div class="row mb-3">
-    <div class="col-md-3">
-        <div class="card bg-primary text-white">
-            <div class="card-body">
-                <h6>Total Records</h6>
-                <h4>@totalRecords</h4>
-            </div>
-        </div>
-    </div>
+    .table-responsive {
+        max-height: 600px; /* फिक्स हाइट ताकि स्क्रॉल करने पर हेडर ऊपर चिपका रहे */
+        overflow-y: auto;
+        border: 1px solid #e2e8f0;
+        border-radius: 6px;
+    }
 
-    <div class="col-md-3">
-        <div class="card bg-success text-white">
-            <div class="card-body">
-                <h6>Total Debit</h6>
-                <h4>@totalDebit.ToString("N2")</h4>
-            </div>
-        </div>
-    </div>
+    .custom-table {
+        font-size: 0.825rem;
+        vertical-align: middle;
+        width: 100% !important;
+        table-layout: fixed;
+        border-collapse: separate;
+        border-spacing: 0;
+    }
 
-    <div class="col-md-3">
-        <div class="card bg-info text-white">
-            <div class="card-body">
-                <h6>Total Credit</h6>
-                <h4>@totalCredit.ToString("N2")</h4>
-            </div>
-        </div>
-    </div>
+        /* Sticky Header Logic */
+        .custom-table thead {
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
 
-    <div class="col-md-3">
-        <div class="card bg-danger text-white">
-            <div class="card-body">
-                <h6>Total Pending Fee</h6>
-                <h4>@totalPending.ToString("N2")</h4>
-            </div>
-        </div>
-    </div>
-</div>
-<!-- Result Table -->
-@if (Model != null && Model.Any())
-{
-    <div style="margin-bottom:15px; text-align:right;">
-        <input type="text" id="searchBox" class="form-control" style="width:300px; display:inline-block;" placeholder="Search here...">
-    </div>
-    <table class="table table-bordered table-striped table-hover" id="installmentTable">
-        <thead class="table-dark">
-            <tr>
-                <th>ID No</th>
-                <th>Student Name</th>
-                <th>Father Name</th>
-                <th>Course</th>
-                <th>Mobile No</th>
-                <th>Email</th>
-                <th>Total Debit</th>
-                <th>Total Credit</th>
-                <th>Pending Fee</th>
-                <th>Last Transaction</th>
-            </tr>
-        </thead>
-        <tbody>
-            @foreach (var item in Model)
-            {
-                <tr>
-                    <td>@item.IDNo</td>
-                    <td>@item.StudentName</td>
-                    <td>@item.FatherName</td>
-                    <td>@item.Course</td>
-                    <td>@item.StudentMobileNo</td>
-                    <td>@item.EmailID</td>
-                    <td>@item.TotalDebit</td>
-                    <td>@item.TotalCredit</td>
-                    <td class="text-danger fw-bold">@item.PendingFee</td>
-                    <td>@item.LastTransactionDate?.ToString("yyyy-MM-dd")</td>
-                </tr>
+            .custom-table thead tr {
+                background-color: #1e293b !important;
+                color: #ffffff !important;
             }
-        </tbody>
-    </table>
-}
-else
-{
-    <div class="alert alert-warning">
-        No pending installments found for the selected date range.
+
+        /* 🔥 बोल्ड हेडिंग स्टाइल्स */
+        .custom-table th {
+            font-weight: 700 !important; /* एक्स्ट्रा बोल्ड */
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 0.5px;
+            padding: 12px 6px !important;
+            word-wrap: break-word;
+            white-space: normal !important;
+            border-bottom: 2px solid #0f172a !important;
+        }
+
+        .custom-table td {
+            padding: 10px 6px !important;
+            color: #334155;
+            word-break: break-word;
+            white-space: normal !important;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .custom-table tbody tr:hover {
+            background-color: #f8fafc !important;
+        }
+
+    /* कॉलम विड्थ अरेंजमेंट */
+    .col-xs {
+        width: 55px;
+    }
+
+    .col-sm {
+        width: 85px;
+    }
+
+    .col-md {
+        width: 110px;
+    }
+
+    .col-lg {
+        width: 140px;
+    }
+
+    /* Search Box styling */
+    .search-wrapper .form-control {
+        border-radius: 6px;
+        padding-left: 12px;
+        border: 1px solid #cbd5e1;
+        background-color: #f8fafc;
+    }
+
+        .search-wrapper .form-control:focus {
+            background-color: #fff;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+        }
+</style>
+
+<div class="container-fluid py-4">
+
+    <h2 class="mb-4 report-title">Pending Installments Report</h2>
+
+    <div class="filter-card mb-4">
+        <form method="get" asp-action="GetPendingInstallmentsByDate" class="row g-3 align-items-end">
+            <div class="col-md-2">
+                <label for="fromDate" class="form-label fw-bold text-secondary small">From Date</label>
+                <input type="date" id="fromDate" name="fromDate" class="form-control" value="@ViewBag.FromDate" />
+            </div>
+            <div class="col-md-2">
+                <label for="toDate" class="form-label fw-bold text-secondary small">To Date</label>
+                <input type="date" id="toDate" name="toDate" class="form-control" value="@ViewBag.ToDate" />
+            </div>
+            <div class="col-md-8 d-flex flex-wrap gap-2 justify-content-md-end">
+                <button type="submit" class="btn btn-primary px-4" id="searchBtn">Search</button>
+                <button type="submit" id="btnAll" name="showAll" value="true" class="btn btn-outline-primary px-4">All</button>
+                <a asp-action="GetPendingInstallmentsByDate" id="resetBtn" class="btn btn-secondary px-4">Reset</a>
+                <button type="button" class="btn btn-success px-4" onclick="exportTableToExcel()">Export Excel</button>
+            </div>
+
+            <div style="display:none">
+                <button type="submit" id="btnAll" name="showAll" value="true" class="btn btn-primary me-2">All</button>
+            </div>
+        </form>
     </div>
-}
+
+    @{
+        var totalRecords = Model.Count();
+        var totalDebit = Model.Sum(x => x.TotalDebit);
+        var totalCredit = Model.Sum(x => x.TotalCredit);
+        var totalPending = Model.Sum(x => x.PendingFee);
+    }
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-3">
+            <div class="card metric-card card-records p-2">
+                <div class="card-body p-2">
+                    <div class="metric-title">Total Records</div>
+                    <div class="metric-value">@totalRecords</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card metric-card card-debit p-2">
+                <div class="card-body p-2">
+                    <div class="metric-title">Total Debit</div>
+                    <div class="metric-value text-success">@totalDebit.ToString("N2")</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card metric-card card-credit p-2">
+                <div class="card-body p-2">
+                    <div class="metric-title">Total Credit</div>
+                    <div class="metric-value text-info">@totalCredit.ToString("N2")</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card metric-card card-pending p-2">
+                <div class="card-body p-2">
+                    <div class="metric-title">Total Pending Fee</div>
+                    <div class="metric-value text-danger">@totalPending.ToString("N2")</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @if (Model != null && Model.Any())
+    {
+        <div class="table-container">
+            <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                <h5 class="m-0 text-dark fw-bold" style="letter-spacing: -0.3px;">Records Details</h5>
+                <div class="search-wrapper">
+                    <input type="text" id="searchBox" class="form-control form-control-sm" style="width:250px;" placeholder="Search table here...">
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-sm align-middle custom-table" id="installmentTable">
+                    <thead>
+                        <tr class="table-dark text-center">
+                            <th class="col-xs fw-bold">Session</th>
+                            <th class="col-xs fw-bold">ID No</th>
+                            <th class="col-md fw-bold">Student Name</th>
+                            <th class="col-md fw-bold">Father Name</th>
+                            <th class="col-md fw-bold">Training Program</th>
+                            <th class="col-md fw-bold">Training Mode</th>
+                            <th class="col-sm fw-bold">Mobile No</th>
+                            <th class="col-sm fw-bold">WhatsApp</th>
+                            <th class="col-lg fw-bold">Email</th>
+                            <th class="col-sm fw-bold">Student Type</th>
+                            <th class="col-lg fw-bold">College Name</th>
+                            <th class="col-md fw-bold">College Course</th>
+                            <th class="col-sm fw-bold">Batch Start</th>
+                            <th class="col-xs fw-bold">Duration</th>
+                            <th class="col-xs fw-bold">Debit</th>
+                            <th class="col-xs fw-bold">Credit</th>
+                            <th class="col-xs fw-bold">Pending</th>
+                            <th class="col-sm fw-bold">Last Txn</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td class="text-center">@item.Session</td>
+                                <td class="fw-bold text-dark text-center">@item.IDNo</td>
+                                <td class="fw-bold text-primary">@item.StudentName</td>
+                                <td>@item.FatherName</td>
+                                <td>@item.Course</td>
+                                <td>@item.TrainingMode</td>
+                                <td class="text-center">@item.StudentMobileNo</td>
+                                <td class="text-center">@item.WhatsAppNumber</td>
+                                <td>@item.EmailID</td>
+                                <td>@item.PursingStatus</td>
+                                <td>@item.StudentCollegeName</td>
+                                <td>@item.EnquiryCourse</td>
+                                <td class="text-center">@item.AdmissionDate?.ToString("yyyy-MM-dd")</td>
+                                <td class="text-center">@item.TrainingBatch</td>
+                                <td class="text-end pe-2">@item.TotalDebit</td>
+                                <td class="text-end pe-2">@item.TotalCredit</td>
+                                <td class="text-danger fw-bold text-end pe-2" style="background-color: #fff5f5;">@item.PendingFee</td>
+                                <td class="text-center">@item.LastTransactionDate?.ToString("yyyy-MM-dd")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-warning p-3 shadow-sm" role="alert">
+            No pending installments found for the selected date range.
+        </div>
+    }
+</div>
+
 @section Scripts {
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
     <script>
@@ -142,15 +318,11 @@ else
         }
     </script>
     <script>
-
         const btnAll = document.getElementById("btnAll");
         const fromDate = document.getElementById("fromDate");
         const toDate = document.getElementById("toDate");
         const searchBtn = document.getElementById("searchBtn");
 
-        // ------------------------------
-        // 1️⃣ APPLY SAVED STATE ON PAGE LOAD
-        // ------------------------------
         window.onload = function () {
             if (localStorage.getItem("disableBtnAll") === "true") {
                 btnAll.disabled = true;
@@ -160,33 +332,21 @@ else
             }
         };
 
-        // ------------------------------
-        // 2️⃣ When clicking fromDate → disable btnAll & save
-        // ------------------------------
         fromDate.addEventListener("click", function () {
             btnAll.disabled = true;
             localStorage.setItem("disableBtnAll", "true");
         });
 
-        // ------------------------------
-        // 3️⃣ When clicking toDate → disable btnAll & save
-        // ------------------------------
         toDate.addEventListener("click", function () {
             btnAll.disabled = true;
             localStorage.setItem("disableBtnAll", "true");
         });
 
-        // ------------------------------
-        // 4️⃣ When clicking SearchBtn → disable btnAll & save
-        // ------------------------------
         searchBtn.addEventListener("click", function () {
             btnAll.disabled = true;
             localStorage.setItem("disableBtnAll", "true");
         });
 
-        // ------------------------------
-        // 5️⃣ When clicking All → disable fromDate, toDate, searchBtn
-        // ------------------------------
         btnAll.addEventListener("click", function () {
             disableAllInputs();
             localStorage.setItem("allClicked", "true");
@@ -196,23 +356,17 @@ else
             fromDate.disabled = true;
             toDate.disabled = true;
             searchBtn.disabled = true;
-            // btnAll remains enabled (because it's clicked)
         }
 
-        // ------------------------------
-        // 6️⃣ RESET BUTTON → CLEAR EVERYTHING
-        // ------------------------------
         document.getElementById("resetBtn").addEventListener("click", function () {
             localStorage.removeItem("disableBtnAll");
             localStorage.removeItem("allClicked");
 
-            // Reset all states immediately
             btnAll.disabled = false;
             fromDate.disabled = false;
             toDate.disabled = false;
             searchBtn.disabled = false;
         });
-
     </script>
 
     <script>
@@ -225,34 +379,4 @@ else
             });
         });
     </script>
-
-@* 
-    <script>
-        // Get elements
-        const fromDate = document.getElementById("fromDate");
-        const toDate = document.getElementById("toDate");
-        const btnAll = document.getElementById("btnAll");
-
-        // When ALL button is clicked → disable dates
-        btnAll.addEventListener("click", function () {
-            fromDate.disabled = true;
-            toDate.disabled = true;
-        });
-
-        // When date fields change → disable ALL button
-        fromDate.addEventListener("change", disableAllButtonIfDateSelected);
-        toDate.addEventListener("change", disableAllButtonIfDateSelected);
-
-        function disableAllButtonIfDateSelected() {
-            if (fromDate.value || toDate.value) {
-                btnAll.disabled = true;
-            } else {
-                btnAll.disabled = false;
-            }
-        }
-
-        // Also run on initial load if user comes back with filled dates
-        disableAllButtonIfDateSelected();
-    </script> *@
-
 }

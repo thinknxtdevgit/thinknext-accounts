@@ -1,366 +1,388 @@
 ﻿@{
-    Layout = "~/Views/Shared/_LayoutCreditDebitFee.cshtml";
-    ViewData["Title"] = "Day Book";
+    ViewData["Title"] = "Verify Certificate";
 }
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Certificate</title>
 
-    <!-- jQuery -->
-    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
-    <!-- html2canvas -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+    body {
+        background: radial-gradient(circle at 50% 0%, #f8fafc 0%, #e2e8f0 100%);
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        min-height: 100vh;
+        color: #0f172a;
+    }
 
-    <!-- jsPDF -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    .verification-container {
+        max-width: 620px;
+        margin: 40px auto;
+        padding: 0 20px;
+    }
 
-    <style>
+    .portal-header {
+        margin-bottom: 25px;
+    }
 
-        body {
-            margin: 0;
-            padding: 0px !important;
-            background: #f5f5f5;
-            font-family: auto;
-            -webkit-user-select: none;
-            -moz-user-select: none;
-            -ms-user-select: none;
-            user-select: none;
-            position: relative;
+    .portal-title {
+        font-weight: 800;
+        font-size: 2rem;
+        background: linear-gradient(135deg, #1e1b4b 0%, #4f46e5 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        letter-spacing: -1px;
+    }
+
+    /* Premium Compact Card */
+    .premium-card {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 20px;
+        box-shadow: 0 15px 30px rgba(15, 23, 42, 0.04);
+        padding: 24px;
+        margin-bottom: 20px;
+    }
+
+    .search-input-wrapper {
+        position: relative;
+    }
+
+        .search-input-wrapper i {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #94a3b8;
         }
 
-        .top-bar {
-            width: 1400px;
-            margin: auto auto 20px auto;
-            display: flex;
-            gap: 10px;
-            align-items: center;
+    .custom-input {
+        border: 2px solid #cbd5e1;
+        border-radius: 12px;
+        padding: 12px 12px 12px 44px;
+        font-size: 0.95rem;
+        font-weight: 500;
+        transition: all 0.3s ease;
+    }
+
+        .custom-input:focus {
+            border-color: #6366f1;
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.15);
         }
 
-        #certificateId,
-        #referenceNo {
+    .btn-gradient {
+        background: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%);
+        border: none;
+        border-radius: 12px;
+        padding: 12px;
+        color: white;
+        font-weight: 700;
+        font-size: 1rem;
+        box-shadow: 0 4px 12px rgba(79, 70, 229, 0.2);
+    }
+
+        .btn-gradient:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 16px rgba(79, 70, 229, 0.3);
+        }
+
+    /* Alerts */
+    .custom-alert {
+        border-radius: 14px;
+        padding: 16px 20px;
+        font-weight: 700;
+        font-size: 0.95rem;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        border: none;
+    }
+
+    .alert-success-modern {
+        background: #f0fdf4;
+        color: #14532d;
+        border-left: 5px solid #22c55e;
+    }
+
+    .alert-danger-modern {
+        background: #fef2f2;
+        color: #7f1d1d;
+        border-left: 5px solid #ef4444;
+    }
+
+    /* Center text for generic errors/access denied */
+    .text-center-flex {
+        justify-content: center;
+        text-align: center;
+    }
+
+    /* --- TAB SYSTEM --- */
+    .nav-micro-tabs {
+        display: flex;
+        background: #f1f5f9;
+        padding: 4px;
+        border-radius: 10px;
+        margin-bottom: 20px;
+        gap: 4px;
+    }
+
+        .nav-micro-tabs .tab-btn {
             flex: 1;
-            padding: 12px;
-            font-size: 18px;
-            border: 1px solid #cbd5e1;
-            border-radius: 5px;
-            position: relative;
-        }
-
-        button {
-            padding: 12px 20px;
             border: none;
-            cursor: pointer;
-            font-size: 16px;
-            border-radius: 5px;
-            color: #fff;
-        }
-
-        #loadBtn {
-            background: #0f54bb;
-        }
-
-        #downloadPdf {
-            background: green;
-        }
-
-        .certificate-container {
-            display: none;
-            position: relative;
-            width: 1400px;
-            margin: auto;
-            background: #fff;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
-            margin-bottom: 50px;
-            position: relative;
-        }
-
-            .certificate-container img {
-                width: 100%;
-                display: block;
-                pointer-events: none;
-                -webkit-touch-callout: none;
-            }
-
-        /* Certificate ID */
-        #certificateIdText {
-            position: absolute;
-            top: 165px;
-            left: 912px;
-            width: 300px;
-            font-size: 27px;
-            color: #000;
-            line-height: 28px;
-            text-align: left;
+            background: transparent;
+            padding: 8px;
+            font-size: 0.82rem;
             font-weight: 700;
-        }
-
-        /* Reference Number */
-        #referenceText {
-            position: absolute;
-            top: 195px;
-            left: 912px;
-            width: 300px;
-            font-size: 27px;
-            color: #000;
-            line-height: 28px;
-            text-align: left;
-            font-family: 'Monotype Corsiva', "Lucida Calligraphy", cursive;
-        }
-
-        /* Student + Father Name */
-        #fullName {
-            position: absolute;
-            top: 456px;
-            left: 200px;
-            width: 760px;
-            text-align: center;
-            font-size: 28px;
-            font-weight: 500;
-            color: #000;
-            font-family: 'Monotype Corsiva', "Lucida Calligraphy", cursive;
+            color: #64748b;
+            border-radius: 8px;
+            transition: all 0.2s ease;
             text-transform: uppercase;
+            letter-spacing: 0.5px;
         }
 
-        /* Course Name */
-        #course {
-            position: absolute;
-            top: 751px;
-            left: 380px;
-            width: 500px;
-            text-align: left;
-            font-size: 28px;
-            color: #000;
-            font-family: 'Monotype Corsiva', "Lucida Calligraphy", cursive;
-        }
-
-        /* From Date */
-        #fromDate {
-            position: absolute;
-            top: 627px;
-            left: 431px;
-            font-size: 28px;
-            color: #000;
-            font-family: 'Monotype Corsiva', "Lucida Calligraphy", cursive;
-        }
-
-        /* To Date */
-        #toDate {
-            position: absolute;
-            top: 627px;
-            left: 810px;
-            font-size: 28px;
-            color: #000;
-            font-family: 'Monotype Corsiva', "Lucida Calligraphy", cursive;
-        }
-
-        /* Grade */
-        #grade {
-            position: absolute;
-            top: 755px;
-            left: 1038px;
-            font-size: 28px;
-            font-weight: 500;
-            color: #000;
-            font-family: 'Monotype Corsiva', "Lucida Calligraphy", cursive;
-        }
-
-    </style>
-</head>
-
-<body oncontextmenu="return false;">
-
-    <!-- Top Controls -->
-    <div class="top-bar">
-
-        <input type="text"
-               id="certificateId"
-               placeholder="Enter Certificate ID">
-
-        <input type="text"
-               id="referenceNo"
-               placeholder="Enter Reference No">
-
-        <button id="loadBtn">Load Certificate</button>
-
-        <button id="downloadPdf">Download PDF</button>
-
-    </div>
-
-    <!-- Certificate -->
-    <div class="certificate-container" id="certificate">
-
-        <!-- Scanner Area Text -->
-        <div id="certificateIdText"></div>
-
-        <div id="referenceText"></div>
-
-        <!-- Background Certificate -->
-        <img src="~/images/Industrial-Training-Certificate-8-Award(online).jpg"
-             asp-append-version="true"
-             draggable="false" />
-
-        <!-- Dynamic Data -->
-        <div id="fullName"></div>
-
-        <div id="course"></div>
-
-        <div id="fromDate"></div>
-
-        <div id="toDate"></div>
-
-        <div id="grade" style="display:none;">A</div>
-
-    </div>
-
-    <script>
-
-        // ================= SECURITY =================
-
-        $(document).keydown(function (e) {
-
-            // Ctrl+C, Ctrl+S, Ctrl+P Block
-            if (e.ctrlKey &&
-                (e.keyCode === 67 ||
-                    e.keyCode === 83 ||
-                    e.keyCode === 80)) {
-
-                alert("Security Reason: Copying or Saving directly is disabled. Please use Download PDF.");
-
-                e.preventDefault();
-                return false;
+            .nav-micro-tabs .tab-btn.active {
+                background: #ffffff;
+                color: #4f46e5;
+                box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
             }
 
-            // F12 Block
-            if (e.keyCode === 123) {
-                e.preventDefault();
-                return false;
-            }
-        });
+    .tab-content-panel {
+        display: none;
+    }
 
-        // Right Click Block
-        $('#certificate').on('contextmenu', function (e) {
-            e.preventDefault();
-            return false;
-        });
+        .tab-content-panel.active {
+            display: block;
+        }
 
-        // ================= LOAD CERTIFICATE =================
+    /* Ultra-Compact Grid */
+    .compact-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+    }
 
-        $("#loadBtn").click(function () {
+    .compact-tile-full {
+        grid-column: span 2;
+    }
 
-            let id = $("#certificateId").val().trim();
+    .mini-tile {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        padding: 12px 14px;
+        display: flex;
+        flex-direction: column;
+    }
 
-            let refNo = $("#referenceNo").val().trim();
+    .mini-label {
+        font-size: 0.72rem;
+        text-transform: uppercase;
+        color: #64748b;
+        font-weight: 700;
+        margin-bottom: 2px;
+    }
 
-            if (!id) {
-                alert("Enter Certificate ID");
-                $("#certificate").hide();
+    .mini-value {
+        font-size: 0.95rem;
+        font-weight: 700;
+        color: #0f172a;
+    }
+
+    .verified-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border-bottom: 1px dashed #e2e8f0;
+        padding-bottom: 12px;
+        margin-bottom: 16px;
+    }
+
+    .verified-badge {
+        background: #10b981;
+        color: white;
+        font-size: 0.75rem;
+        font-weight: 800;
+        padding: 4px 12px;
+        border-radius: 50px;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+    }
+</style>
+
+<div class="verification-container">
+    <div class="text-center portal-header">
+        <h2 class="portal-title">Credential Portal</h2>
+        <p class="text-muted fw-medium small">ThinkNext Blockchain-Grade Record Verification</p>
+    </div>
+
+    <div class="card premium-card">
+        <div class="form-group mb-3">
+            <label for="certValue" class="form-label fw-bold text-secondary small mb-2">Verify Registration / Certificate ID</label>
+            <div class="search-input-wrapper">
+                <i class="fa-solid fa-id-card-clip"></i>
+                <input type="text" id="certValue" class="form-control custom-input" placeholder="Enter Registration ID..." />
+            </div>
+        </div>
+        <button id="btnVerify" class="btn btn-gradient w-100">
+            <span id="btnText"><i class="fa-solid fa-shield-halved me-2"></i>Verify Details</span>
+            <span id="btnSpinner" class="spinner-border spinner-border-sm d-none" role="status"></span>
+        </button>
+    </div>
+
+    <div id="alertMessage" class="alert custom-alert d-none shadow-sm mb-3" role="alert"></div>
+
+    <div id="certificateFormCard" class="card premium-card d-none">
+        <div class="verified-header">
+            <div class="verified-badge">
+                <i class="fa-solid fa-circle-check"></i> RECORD VERIFIED
+            </div>
+            <span class="text-muted small fw-bold" id="lblIdNo">-</span>
+        </div>
+
+        <div class="nav-micro-tabs">
+            <button class="tab-btn active" onclick="switchTab('personal')">Identity</button>
+            <button class="tab-btn" onclick="switchTab('course')">Course</button>
+            <button class="tab-btn" onclick="switchTab('duration')">Timeline</button>
+        </div>
+
+        <div id="tab-personal" class="tab-content-panel active">
+            <div class="compact-grid">
+                <div class="mini-tile">
+                    <span class="mini-label">Student Name</span>
+                    <span class="mini-value" id="lblStudentName">-</span>
+                </div>
+                <div class="mini-tile">
+                    <span class="mini-label">Father's Name</span>
+                    <span class="mini-value" id="lblFatherName">-</span>
+                </div>
+                <div class="mini-tile compact-tile-full">
+                    <span class="mini-label">Gender</span>
+                    <span class="mini-value" id="lblSex">-</span>
+                </div>
+            </div>
+        </div>
+
+        <div id="tab-course" class="tab-content-panel">
+            <div class="compact-grid">
+                <div class="mini-tile compact-tile-full">
+                    <span class="mini-label">Course Enrolled</span>
+                    <span class="mini-value" id="lblCourse">-</span>
+                </div>
+                <div class="mini-tile compact-tile-full">
+                    <span class="mini-label">Training Delivery Mode</span>
+                    <span class="mini-value" id="lblMode">-</span>
+                </div>
+            </div>
+        </div>
+
+        <div id="tab-duration" class="tab-content-panel">
+            <div class="compact-grid">
+                <div class="mini-tile">
+                    <span class="mini-label">Session From</span>
+                    <span class="mini-value" id="lblFrom">-</span>
+                </div>
+                <div class="mini-tile">
+                    <span class="mini-label">Session To</span>
+                    <span class="mini-value" id="lblTo">-</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<script>
+    function switchTab(tabId) {
+        event.preventDefault();
+        $('.tab-btn').removeClass('active');
+        $(event.currentTarget).addClass('active');
+
+        $('.tab-content-panel').removeClass('active');
+        $('#tab-' + tabId).addClass('active');
+    }
+
+    $(document).ready(function () {
+        $('#btnVerify').click(function () {
+            var inputValue = $('#certValue').val().trim();
+            var $alertDiv = $('#alertMessage');
+            var $formCard = $('#certificateFormCard');
+
+            // UI Loading state
+            $('#btnText').addClass('d-none');
+            $('#btnSpinner').removeClass('d-none');
+            $('#btnVerify').prop('disabled', true);
+
+            // Reset States
+            $alertDiv.addClass('d-none').removeClass('alert-success-modern alert-danger-modern text-center-flex').html('');
+            $formCard.addClass('d-none');
+
+            if (!inputValue) {
+                showAlert("<i class='fa-solid fa-circle-exclamation'></i> Please enter a valid ID.", "alert-danger-modern text-center-flex");
+                resetBtnState();
                 return;
             }
 
+            // AJAX Request
             $.ajax({
+                url: '/api/OnlineCertificate/GetData/' + encodeURIComponent(inputValue),
+                type: 'GET',
+                dataType: 'json',
+                success: function (data) {
+                    resetBtnState();
+                    if (data.success) {
+                        showAlert("<i class='fa-solid fa-circle-check'></i> Verification Successful!", "alert-success-modern");
 
-                url: "/api/Certificate/GetData/" + id,
+                        $('#lblStudentName').text(data.studentName || "N/A");
+                        $('#lblFatherName').text(data.fatherName || "N/A");
+                        $('#lblCourse').text(data.course || "N/A");
+                        $('#lblSex').text(data.sex || "N/A");
+                        $('#lblIdNo').text(data.idno || "N/A");
+                        $('#lblMode').text(data.mode || "Offline");
+                        $('#lblFrom').text(data.trainingFrom || "N/A");
+                        $('#lblTo').text(data.trainingTo || "N/A");
 
-                type: "GET",
-
-                success: function (res) {
-
-                    console.log(res);
-
-                    if (res) {
-
-                        let relation = "S/O";
-
-                        if ((res.sex || "").toLowerCase() === "female") {
-                            relation = "D/O";
-                        }
-
-                        // Scanner Text
-                        $("#certificateIdText").text("Certificate ID: " + id);
-
-                        $("#referenceText").text("Ref.No. " + refNo);
-
-                        // Student Data
-                        $("#fullName").text(
-                            res.studentName + " " +
-                            relation + " " +
-                            res.fatherName
-                        );
-
-                        $("#course").text(res.course);
-
-                        $("#fromDate").text(res.trainingFrom);
-
-                        $("#toDate").text(res.trainingTo);
-
-                        $("#grade").show();
-
-                        $("#certificate").fadeIn(300);
-
-                    } else {
-
-                        alert("No data found for this ID");
-
-                        $("#certificate").hide();
+                        $formCard.removeClass('d-none');
                     }
                 },
+                error: function (xhr) {
+                    resetBtnState();
+                    $formCard.addClass('d-none'); // Student details card hide rahegi
 
-                error: function (err) {
+                    var errorMsg = "<i class='fa-solid fa-circle-xmark'></i> Record Not Found.";
+                    var useCenterLayout = false;
 
-                    alert(err.responseJSON?.message || "Error fetching data");
+                    if (xhr.responseJSON) {
+                        var res = xhr.responseJSON;
 
-                    $("#certificate").hide();
+                        // Balance pending hone par sirf "Access Denied" center me show hoga
+                        if (res.balance !== undefined) {
+                            errorMsg = "<i class='fa-solid fa-ban'></i> Access Denied";
+                            useCenterLayout = true;
+                        } else if (res.message) {
+                            errorMsg = "<i class='fa-solid fa-circle-xmark'></i> " + res.message;
+                        }
+                    }
+
+                    var alertClasses = "alert-danger-modern";
+                    if (useCenterLayout) {
+                        alertClasses += " text-center-flex"; // Center alignment utility applied
+                    }
+
+                    showAlert(errorMsg, alertClasses);
                 }
             });
         });
 
-        // ================= DOWNLOAD PDF =================
+        function showAlert(message, className) {
+            $('#alertMessage').html(message).addClass(className).removeClass('d-none');
+        }
 
-        $("#downloadPdf").click(function () {
-
-            if (!$("#certificate").is(":visible")) {
-
-                alert("Please load certificate first.");
-
-                return;
-            }
-
-            const { jsPDF } = window.jspdf;
-
-            let certificate = document.querySelector("#certificate");
-
-            html2canvas(certificate, {
-
-                scale: 3,
-
-                useCORS: true
-
-            }).then(function (canvas) {
-
-                let imgData = canvas.toDataURL("image/jpeg", 1.0);
-
-                let pdf = new jsPDF({
-
-                    orientation: 'landscape',
-
-                    unit: 'px',
-
-                    format: [1400, 990]
-                });
-
-                pdf.addImage(imgData, 'JPEG', 0, 0, 1400, 990);
-
-                let certId = $("#certificateId").val();
-
-                pdf.save("Certificate-" + certId + ".pdf");
-            });
-        });
-
-    </script>
-
-</body>
-</html>
+        function resetBtnState() {
+            $('#btnSpinner').addClass('d-none');
+            $('#btnText').removeClass('d-none');
+            $('#btnVerify').prop('disabled', false);
+        }
+    });
+</script>

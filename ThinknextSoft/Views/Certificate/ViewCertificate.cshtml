@@ -213,18 +213,18 @@
         // ================= SECURITY SCRIPTS =================
 
         // Keyboard Copy, Save, aur Print Shortcuts block karne ke liye
-        $(document).keydown(function (e) {
-            // 67 = C, 83 = S, 80 = P, 123 = F12
-            if (e.ctrlKey && (e.keyCode === 67 || e.keyCode === 83 || e.keyCode === 80)) {
-                alert("Security Alert: Direct copying, printing or saving is disabled. Please use the Download PDF button.");
-                e.preventDefault();
-                return false;
-            }
-            if (e.keyCode === 123) {
-                e.preventDefault();
-                return false;
-            }
-        });
+        // $(document).keydown(function (e) {
+        //     // 67 = C, 83 = S, 80 = P, 123 = F12
+        //     if (e.ctrlKey && (e.keyCode === 67 || e.keyCode === 83 || e.keyCode === 80)) {
+        //         alert("Security Alert: Direct copying, printing or saving is disabled. Please use the Download PDF button.");
+        //         e.preventDefault();
+        //         return false;
+        //     }
+        //     if (e.keyCode === 123) {
+        //         e.preventDefault();
+        //         return false;
+        //     }
+        // });
 
         // Certificate element par context menu explicit block
         $('#certificate').on('contextmenu', function (e) {
