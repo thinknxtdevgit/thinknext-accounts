@@ -182,6 +182,28 @@
                 <label for="toDate" class="form-label fw-bold text-secondary small">To Date</label>
                 <input type="date" id="toDate" name="toDate" class="form-control" value="@ViewBag.ToDate" />
             </div>
+            <div class="col-md-12 mt-2">
+                <label class="form-label fw-bold text-secondary small">Student Status Filter</label>
+
+                <div class="d-flex gap-4">
+
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" name="filterType" value="includeLeft" checked>
+                        <label class="form-check-label">Include Left</label>
+                    </div>
+
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" name="filterType" value="onlyLeft">
+                        <label class="form-check-label">Only Left</label>
+                    </div>
+
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" name="filterType" value="noLeft">
+                        <label class="form-check-label">Active Student only</label>
+                    </div>
+
+                </div>
+            </div>
             <div class="col-md-8 d-flex flex-wrap gap-2 justify-content-md-end">
                 <button type="submit" class="btn btn-primary px-4" id="searchBtn">Search</button>
                 <button type="submit" id="btnAll" name="showAll" value="true" class="btn btn-outline-primary px-4">All</button>
@@ -310,10 +332,33 @@
 
 @section Scripts {
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
     <script>
         function exportTableToExcel() {
+
             var table = document.getElementById("installmentTable");
-            var wb = XLSX.utils.table_to_book(table, { sheet: "Pending Installments" });
+
+            // Convert table → worksheet with RAW mode (IMPORTANT)
+            var ws = XLSX.utils.table_to_sheet(table, {
+                raw: true,
+                dateNF: "yyyy-mm-dd"
+            });
+
+            // Force ALL cells as text (prevents auto date/number conversion)
+            Object.keys(ws).forEach(function (cell) {
+                if (cell[0] === '!') return;
+
+                if (ws[cell] && ws[cell].v != null) {
+                    ws[cell].t = 's'; // string type force
+                    ws[cell].v = String(ws[cell].v);
+                }
+            });
+
+            // Create workbook
+            var wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, "Pending Installments");
+
+            // Export file
             XLSX.writeFile(wb, "PendingInstallments.xlsx");
         }
     </script>

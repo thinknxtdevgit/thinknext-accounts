@@ -79,6 +79,12 @@ namespace ThinknextSoft.Models
         public string? StudentMobileNo { get; set; }
         [NotMapped]
         public string? FatherMobileNo { get; set; }
+        public DateTime? LeftDate { get; set; }
 
+        [StringLength(100)]
+        public string? LeftStatus { get; set; }
+
+        [StringLength(500)]
+        public string? LeftReason { get; set; }
     }
 }
