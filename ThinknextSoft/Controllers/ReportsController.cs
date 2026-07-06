@@ -50,7 +50,7 @@ SELECT
     E.Course AS EnquiryCourse,
 
     A.StudentMobileNo,
-    E.WhatsAppNumber,
+    A.FatherMobileNo,
     A.EmailID,
 
     E.PursingStatus,
@@ -161,7 +161,7 @@ GROUP BY
     E.Course,
 
    A.StudentMobileNo,
-    E.WhatsAppNumber,
+    A.FatherMobileNo,
     A.EmailID,
 
     E.PursingStatus,
@@ -312,6 +312,67 @@ ORDER BY PendingFee ASC;
             return View(finalData);
         }
 
+
+        [HttpPost]
+        [IgnoreAntiforgeryToken]
+        public async Task<IActionResult> SendPendingFeeWhatsapp(
+     string name,
+     string mobile,
+     decimal pendingFee)
+        {
+            try
+            {
+                if (string.IsNullOrWhiteSpace(mobile))
+                {
+                    return Json(new
+                    {
+                        success = false,
+                        message = "Mobile number is empty."
+                    });
+                }
+
+                // Country code add if not already present
+                mobile = mobile.Trim();
+
+                if (!mobile.StartsWith("91"))
+                {
+                    mobile = "91" + mobile;
+                }
+
+                string webhookUrl =
+                    $"https://bothook.io/v1/public/triggers/webhooks/7814fa18-96a6-4372-a1dd-486d25411d19" +
+                    $"?Name={Uri.EscapeDataString(name ?? "")}" +
+                    $"&MobileNo={Uri.EscapeDataString(mobile)}" +
+                    $"&PendingFee={pendingFee}";
+
+                using HttpClient client = new();
+
+                var response = await client.GetAsync(webhookUrl);
+
+                string responseContent =
+                    await response.Content.ReadAsStringAsync();
+
+                return Json(new
+                {
+                    success = response.IsSuccessStatusCode,
+                    statusCode = (int)response.StatusCode,
+                    responseText = responseContent,
+                    webhookUrl = webhookUrl,   // Added
+                    mobile = mobile,
+                    name = name,
+                    pendingFee = pendingFee
+                });
+            }
+            catch (Exception ex)
+            {
+                return Json(new
+                {
+                    success = false,
+                    message = ex.Message,
+                    details = ex.ToString()
+                });
+            }
+        }
 
     }
 }

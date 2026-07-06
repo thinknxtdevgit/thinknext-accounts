@@ -1,0 +1,23 @@
+﻿<table class="table table-bordered">
+    <thead>
+        <tr>
+            <th>Installment</th>
+            <th>Debit</th>
+            <th>Credit</th>
+            <th>Installment Date</th>
+        </tr>
+    </thead>
+    <tbody>
+
+        @foreach (var item in ledger)
+        {
+            <tr>
+                <td>@item.InstallmentName</td>
+                <td>@item.Debit</td>
+                <td>@item.Credit</td>
+                <td>@item.NextDateInstallment</td>
+            </tr>
+        }
+
+    </tbody>
+</table>

@@ -1,0 +1,198 @@
+@{
+    Layout = "~/Views/Shared/_LayoutCreditDebitFee.cshtml";
+    ViewBag.Title = "Left Students";
+}
+
+<!-- Font Awesome Icons के लिए (अगर आपके लेआउट में पहले से नहीं है) -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<div class="container-fluid px-4 mt-4">
+
+    <div class="card border-0 shadow-sm rounded-3">
+
+        <!-- Header with Modern Gradient/Color -->
+        <div class="card-header bg-dark text-white py-3 d-flex align-items-center justify-content-between rounded-top-3">
+            <h5 class="mb-0 fw-semibold text-uppercase tracking-wider">
+                <i class="fas fa-user-slash me-2 text-warning"></i> Left Students Details
+            </h5>
+            <div>
+                <span class="fs-6 fw-normal text-light">Total Left Students: </span>
+                <span id="totalCount" class="badge bg-danger fs-6 px-3 py-2 rounded-pill shadow-sm">0</span>
+            </div>
+        </div>
+
+        <div class="card-body p-4">
+
+            <!-- Filter Controls Panel -->
+            <div class="row g-3 align-items-end mb-4 p-3 bg-light rounded-3 border">
+
+                <div class="col-12 col-md-4 col-lg-3">
+                    <label class="form-label fw-medium text-secondary small">
+                        <i class="fas fa-filter me-1"></i> Status
+                    </label>
+                    <select id="status" class="form-select border-2">
+                        <option value="">Select Status</option>
+                        <option value="Left">Left</option>
+                        @* <option value="Dropout">Dropout</option>
+                        <option value="Discontinued">Discontinued</option> *@
+                        <option value="Discontinued">Duplicate ID No</option>
+                    </select>
+                </div>
+
+                <div class="col-12 col-md-4 col-lg-3">
+                    <label class="form-label fw-medium text-secondary small">
+                        <i class="fas fa-calendar-alt me-1"></i> From Date
+                    </label>
+                    <input type="date" id="fromDate" class="form-control border-2">
+                </div>
+
+                <div class="col-12 col-md-4 col-lg-3">
+                    <label class="form-label fw-medium text-secondary small">
+                        <i class="fas fa-calendar-alt me-1"></i> To Date
+                    </label>
+                    <input type="date" id="toDate" class="form-control border-2">
+                </div>
+
+                <div class="col-12 col-md-4 col-lg-2">
+                    <button class="btn btn-primary w-100 fw-medium text-uppercase d-flex align-items-center justify-content-center py-2 shadow-sm" onclick="SearchStudent()">
+                        <i class="fas fa-search me-2"></i> Search
+                    </button>
+                </div>
+
+            </div>
+
+            <!-- Table Section -->
+            <div class="table-responsive border rounded-3 shadow-sm">
+
+                <table class="table table-hover align-middle mb-0 text-nowrap">
+
+                    <thead class="table-light border-bottom text-secondary fw-semibold">
+                        <tr class="small text-uppercase">
+                            <th class="ps-3">ID No</th>
+                            <th>Name</th>
+                            <th>Father Name</th>
+                            <th>Mobile</th>
+                            <th>Email</th>
+                            <th class="text-end text-danger">Debit</th>
+                            <th class="text-end text-success">Credit</th>
+                            <th>Left Date</th>
+                            <th>Reason</th>
+                            <th>Course</th>
+                            <th>Batch</th>
+                            <th>Mode</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="studentData" class="small">
+                        <!-- AJAX Data Loading placeholder -->
+                        <tr>
+                            <td colspan="12" class="text-center py-5 text-muted">
+                                <i class="fas fa-info-circle fa-2x mb-2"></i>
+                                <p class="mb-0">Please click search to load student details.</p>
+                            </td>
+                        </tr>
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script>
+
+    $(document).ready(function () {
+        // आज की तारीख सेट करना
+        let today = new Date().toISOString().split('T')[0];
+        $("#fromDate").val(today);
+        $("#toDate").val(today);
+        // लोड होते ही आटोमेटिक सर्च करना हो तो इसे अनकमेंट करें:
+        // SearchStudent();
+    });
+
+    function SearchStudent() {
+        let status = $("#status").val();
+        let fromDate = $("#fromDate").val();
+        let toDate = $("#toDate").val();
+
+        // लोडर दिखाना जब तक डेटा आ रहा है
+        $("#studentData").html(`
+                <tr>
+                    <td colspan="12" class="text-center py-5">
+                        <div class="spinner-border text-primary spinner-border-sm me-2" role="status"></div>
+                        <span class="text-muted">Loading data, please wait...</span>
+                    </td>
+                </tr>
+            `);
+
+        $.ajax({
+            url: "/api/LeftStudents/SearchLeft",
+            type: "GET",
+            data: {
+                status: status,
+                fromDate: fromDate ? fromDate : null,
+                toDate: toDate ? toDate : null
+            },
+            success: function (res) {
+                console.log(res,'res');
+                let html = "";
+                let uniqueIds = [];
+
+                if (res.data && res.data.length > 0) {
+                    $.each(res.data, function (i, item) {
+                        if ($.inArray(item.idNo, uniqueIds) === -1) {
+                            uniqueIds.push(item.idNo);
+                        }
+
+                        // अमाउंट फ़ॉर्मेटिंग (करेंसी लुक के लिए)
+                        let debitAmt = item.debit ? parseFloat(item.debit).toLocaleString('en-IN') : "0";
+                        let creditAmt = item.credit ? parseFloat(item.credit).toLocaleString('en-IN') : "0";
+
+                        html += `
+                            <tr>
+                                <td class="ps-3 fw-semibold text-dark">${item.idNo ?? ""}</td>
+                                <td>
+                                    <div class="fw-semibold text-dark">${item.studentName ?? ""}</div>
+                                </td>
+                                <td>${item.fatherName ?? ""}</td>
+                                <td><i class="fas fa-phone-alt text-muted me-1 small"></i> ${item.mobile ?? ""}</td>
+                                <td><i class="fas fa-envelope text-muted me-1 small"></i> ${item.emailID ?? ""}</td>
+                                <td class="text-end text-danger fw-medium">₹${debitAmt}</td>
+                                <td class="text-end text-success fw-medium">₹${creditAmt}</td>
+                                <td><span class="badge bg-light text-dark border"><i class="far fa-calendar-alt text-secondary me-1"></i> ${item.leftDate ? item.leftDate.substring(0, 10) : ""}</span></td>
+                                <td><span class="text-wrap d-inline-block" style="max-width: 150px;">${item.leftReason ?? ""}</span></td>
+                                <td><span class="badge bg-info-subtle text-info border border-info-subtle px-2 py-1">${item.course ?? ""}</span></td>
+                                <td>${item.trainingBatch ?? ""}</td>
+                                <td><span class="badge ${item.trainingMode === 'Online' ? 'bg-success-subtle text-success' : 'bg-primary-subtle text-primary'} px-2 py-1">${item.trainingMode ?? ""}</span></td>
+                            </tr>`;
+                    });
+                } else {
+                    html = `
+                        <tr>
+                            <td colspan="12" class="text-center py-5 text-danger fw-medium">
+                                <i class="fas fa-exclamation-circle fa-2x mb-2"></i>
+                                <p class="mb-0">No records found for the selected criteria.</p>
+                            </td>
+                        </tr>`;
+                }
+
+                $("#studentData").html(html);
+                $("#totalCount").text(uniqueIds.length);
+            },
+            error: function (err) {
+                console.log(err);
+                $("#studentData").html(`
+                        <tr>
+                            <td colspan="12" class="text-center py-5 text-danger">
+                                <i class="fas fa-times-circle fa-2x mb-2"></i>
+                                <p class="mb-0">Something went wrong while fetching data.</p>
+                            </td>
+                        </tr>
+                    `);
+            }
+        });
+    }
+
+</script>

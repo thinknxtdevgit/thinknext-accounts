@@ -90,7 +90,17 @@
 </style>
 
 <h2>Credit Fee</h2>
-
+<div class="form-section">
+    <form asp-action="PrintByIDNo" method="post" class="row g-2 align-items-end mb-3" target="_blank">
+        <div class="col-md-4">
+            <label class="form-label">ID No for Print</label>
+            <input name="IDNo" class="form-control" value="@Model.Ledger.IDNo" />
+        </div>
+        <div class="col-auto">
+            <button type="submit" class="btn btn-info">Print PDF</button>
+        </div>
+    </form>
+</div>
 
 <div class="form-section">
     <form asp-action="Find" method="post" class="row g-2 align-items-end mb-3">
@@ -108,6 +118,10 @@
 
     </form>
 </div>
+
+
+<!-- Print Form - Completely independent from Find -->
+
 
 
 <!-- MAIN FORM -->

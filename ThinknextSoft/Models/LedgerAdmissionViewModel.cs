@@ -3,6 +3,7 @@
     public class LedgerAdmissionViewModel
     {
         public Ledger Ledger { get; set; } = new Ledger();
+        public Enquiry Enquiry { get; set; } = new Enquiry();
         public Admission Admission { get; set; } = new Admission();
         public List<InstallmentViewModel> Installments { get; set; } = new List<InstallmentViewModel>();
         public List<Installment> PendingInstallments { get; set; } = new List<Installment>();
@@ -36,6 +37,7 @@
         public string? Semester { get; set; }
         public string? StudentName { get; set; }
         public string? FatherName { get; set; }
+        public string? StudentMobileNo { get; set; }
 
         public List<Admission> Admissions { get; set; }
      

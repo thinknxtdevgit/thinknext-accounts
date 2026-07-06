@@ -18,7 +18,7 @@ namespace ThinknextSoft.Models
 
         public string? Session { get; set; }
 
-        public string? WhatsAppNumber { get; set; }
+        public string? FatherMobileNo { get; set; }
 
         public string? TrainingBatch { get; set; }
 

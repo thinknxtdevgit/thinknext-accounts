@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
@@ -11,6 +11,7 @@ using ThinknextSoft.Models;
 using ThinknextSoft.Services;
 using System.Text;
 using ClosedXML.Excel;
+using System.Linq;
 namespace ThinknextSoft.Controllers
 {
    // [DynamicAuthorize]
@@ -146,6 +147,11 @@ namespace ThinknextSoft.Controllers
                 .AsNoTracking()
                 .FirstOrDefaultAsync(x => x.IDNo == id);
 
+            if (admission == null)
+            {
+                ViewBag.Message = "No record found for this ID.";
+            }
+
             var history = await _context.Ledger
                 .Where(x => x.IDNo == id)
                 .AsNoTracking()
@@ -255,17 +261,43 @@ namespace ThinknextSoft.Controllers
         }
 
         [HttpGet]
-        public IActionResult AssignBatchCode()
+        public async Task<IActionResult> AssignBatchCode(double? idNo)
         {
-            var model = new LedgerAdmissionViewModel
-            {
-                Ledger = new Ledger(),
-                Admission = new Admission(),
-                Installments = new List<InstallmentViewModel>(),
-                FeeHistory = new List<Ledger>()
-            };
             LoadDropdowns();
-            return View(model);
+            if (idNo.HasValue && idNo > 0)
+            {
+                var ledger = new Ledger { IDNo = idNo.Value };
+                var admission = await _context.Admissions
+                    .AsNoTracking()
+                    .FirstOrDefaultAsync(x => x.IDNo == idNo.Value);
+                if (admission != null)
+                {
+                    return await Find(ledger);
+                }
+                else
+                {
+                    ViewBag.Message = "No record found for this ID.";
+                    var model = new LedgerAdmissionViewModel
+                    {
+                        Ledger = new Ledger { IDNo = idNo },
+                        Admission = new Admission(),
+                        Installments = new List<InstallmentViewModel>(),
+                        FeeHistory = new List<Ledger>()
+                    };
+                    return View(model);
+                }
+            }
+            else
+            {
+                var model = new LedgerAdmissionViewModel
+                {
+                    Ledger = new Ledger(),
+                    Admission = new Admission(),
+                    Installments = new List<InstallmentViewModel>(),
+                    FeeHistory = new List<Ledger>()
+                };
+                return View(model);
+            }
         }
         [HttpPost]
         public async Task<IActionResult> AssignBatchCodes(LedgerAdmissionViewModel model)
@@ -284,7 +316,7 @@ namespace ThinknextSoft.Controllers
             }
 
             //  ONLY BatchCode update
-            admission.BatchCode = model.Admission.BatchCode;
+            admission.BatchCode = model.Admission.BatchCode; admission.BatchTiming = model.Admission.BatchTiming;
 
             _context.Admissions.Update(admission);
             await _context.SaveChangesAsync();
@@ -351,11 +383,15 @@ namespace ThinknextSoft.Controllers
 
                     return Json(new { success = true, message = "Batch Codes added successfully." });
                 }
-                catch (Exception ex)
+            catch (Exception ex)
+            {
+                return Json(new
                 {
-                    return Json(new { success = false, message = "Error: " + ex.Message });
-                }
+                    success = false,
+                    message = ex.InnerException?.Message ?? ex.Message
+                });
             }
+        }
 
 
         [HttpGet]
@@ -491,15 +527,110 @@ namespace ThinknextSoft.Controllers
         //}
 
 
+
+
+
         [HttpGet]
-        public IActionResult List()
+        public IActionResult List(DateTime? fromDate, DateTime? toDate, string dateFilter = "BetweenDate")
         {
-            var data = _context.Enquiries
-                .OrderByDescending(e => e.EnquiryNo)               
+            // Default current date
+            if (!fromDate.HasValue)
+                fromDate = DateTime.Today;
+
+            if (!toDate.HasValue)
+                toDate = DateTime.Today;
+
+            ViewBag.FromDate = fromDate.Value.ToString("yyyy-MM-dd");
+            ViewBag.ToDate = toDate.Value.ToString("yyyy-MM-dd");
+            ViewBag.DateFilter = dateFilter;
+
+            var query = _context.Enquiries.AsQueryable();
+
+            if (dateFilter == "BetweenDate")
+            {
+                query = query.Where(x => x.CurrentDate.HasValue &&
+                                         x.CurrentDate.Value.Date >= fromDate.Value.Date &&
+                                         x.CurrentDate.Value.Date <= toDate.Value.Date);
+            }
+
+            var data = query
+                .OrderByDescending(x => x.EnquiryNo)
                 .ToList();
 
             return View(data);
         }
+
+
+
+
+        [HttpGet]
+        public IActionResult ListAdmission(DateTime? fromDate, DateTime? toDate)
+        {
+            if (!fromDate.HasValue)
+                fromDate = DateTime.Today;
+
+            if (!toDate.HasValue)
+                toDate = DateTime.Today;
+
+            ViewBag.FromDate = fromDate.Value.ToString("yyyy-MM-dd");
+            ViewBag.ToDate = toDate.Value.ToString("yyyy-MM-dd");
+
+            // STEP 1: Get Admission IDs by Registration Date
+            var admissionIds = _context.Admissions
+                .Where(a => a.RigistationDate.HasValue
+                    && a.RigistationDate.Value.Date >= fromDate.Value.Date
+                    && a.RigistationDate.Value.Date <= toDate.Value.Date)
+                .Select(a => a.IDNo)
+                .Distinct()
+                .ToList();
+
+            // STEP 2: Get only those IDs which have CREDIT in Ledger
+            var creditIds = _context.Ledger
+     .Where(l => l.IDNo.HasValue
+         && admissionIds.Contains((long)l.IDNo.Value)   // ✅ FIX HERE
+         && l.TransactionType == "Credit"
+         && l.Credit > 0)
+     .Select(l => (long)l.IDNo.Value)
+     .Distinct()
+     .ToList();
+
+            // STEP 3: Final Admissions filter (ONLY credit students)
+            var data = _context.Admissions
+                .Where(a => creditIds.Contains(a.IDNo))
+                .OrderByDescending(a => a.IDNo)
+                .Select(a => new LedgerAdmissionViewModel
+                {
+                    IDNo = a.IDNo,
+                    StudentName = a.StudentName,
+                    FatherName = a.FatherName,
+                    StudentMobileNo = a.StudentMobileNo,
+                    Admission = a,
+
+                    Enquiry = _context.Enquiries
+                        .FirstOrDefault(e =>
+                            e.StudentName == a.StudentName &&
+                            e.FatherName == a.FatherName &&
+                            e.MobileNumber == a.StudentMobileNo)
+                        ?? new Enquiry()
+                })
+                .ToList();
+
+            return View(data);
+        }
+
+
+
+
+
+        //[HttpGet]
+        //public IActionResult List()
+        //{
+        //    var data = _context.Enquiries
+        //        .OrderByDescending(e => e.EnquiryNo)               
+        //        .ToList();
+
+        //    return View(data);
+        //}
 
 
         [HttpPost]
@@ -724,7 +855,8 @@ namespace ThinknextSoft.Controllers
             {
                 var admission = await _context.Admissions
                     .FirstOrDefaultAsync(a => a.IDNo == model.IDNo);
-
+                var enquiry = await _context.Enquiries
+      .FirstOrDefaultAsync(x => x.IDNo == model.IDNo.ToString());
                 if (admission != null)
                 {
                     model = admission;
@@ -776,6 +908,8 @@ namespace ThinknextSoft.Controllers
                     if (command == "Update")
                     {
                         var admission = await _context.Admissions.FirstOrDefaultAsync(a => a.IDNo == model.IDNo);
+                        var enquiry = await _context.Enquiries
+      .FirstOrDefaultAsync(x => x.IDNo == model.IDNo.ToString());
                         if (admission == null)
                         {
                             TempData["Error"] = "Record not found.";
@@ -849,6 +983,8 @@ namespace ThinknextSoft.Controllers
 
                 // ======================= ADMISSION SAVE START =======================
                 var admission2 = await _context.Admissions.FirstOrDefaultAsync(a => a.IDNo == model.IDNo);
+                var enquiry2 = await _context.Enquiries
+      .FirstOrDefaultAsync(x => x.IDNo == model.IDNo.ToString());
                 bool isNew = false;
 
                 if (admission2 == null)
@@ -997,7 +1133,12 @@ namespace ThinknextSoft.Controllers
                     }
 
                     await _context.SaveChangesAsync();
+                    await SendToPabbly(admission2, enquiry2 ?? new Enquiry());
+                    // Send data to Pabbly
+                    //await SendToPabbly(admission2);
                 }
+
+
 
                 TempData["Message"] = isNew ? "Admission added successfully!" : "Admission updated successfully!";
                 return RedirectToAction("AdmissionForm");
@@ -1009,7 +1150,46 @@ namespace ThinknextSoft.Controllers
 
 
 
+        private async Task SendToPabbly(Admission admission, Enquiry enquiry)
+        {
+            Console.WriteLine("========== Pabbly Webhook ==========");
 
+            Console.WriteLine($"IDNo : {admission.IDNo}");
+            Console.WriteLine($"StudentName : {admission.StudentName}");
+            Console.WriteLine($"Email : {admission.EmailID}");
+            Console.WriteLine($"Mobile : {admission.StudentMobileNo}");
+            Console.WriteLine($"StudentPhotoPath : {enquiry.StudentPhotoPath}");
+
+            string imageName = admission.Image != null
+                ? System.Text.Encoding.UTF8.GetString(admission.Image)
+                : "";
+
+            Console.WriteLine($"Image : {imageName}");
+
+            using (HttpClient client = new HttpClient())
+            {
+                string url =
+                    "https://connect.pabbly.com/workflow/sendwebhookdata/IjU3NjcwNTY5MDYzNTA0MzA1MjY4NTUzMjUxMzYi_pc"
+                    + "?IDNo=" + Uri.EscapeDataString(admission.IDNo.ToString())
+                    + "&StudentName=" + Uri.EscapeDataString(admission.StudentName ?? "")
+                    + "&Email=" + Uri.EscapeDataString(admission.EmailID ?? "")
+                    + "&MobileNumber=" + Uri.EscapeDataString(admission.StudentMobileNo ?? "")
+                        + "&StudentPhoto=" + (imageName?? "");
+                Console.WriteLine("Webhook URL:");
+                Console.WriteLine(url);
+
+                HttpResponseMessage response = await client.GetAsync(url);
+
+                Console.WriteLine($"Status Code : {response.StatusCode}");
+
+                string result = await response.Content.ReadAsStringAsync();
+
+                Console.WriteLine("Response:");
+                Console.WriteLine(result);
+
+                Console.WriteLine("====================================");
+            }
+        }
 
         [HttpPost]
         public JsonResult AddCompanies([FromBody] MasterCompany model)

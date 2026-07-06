@@ -76,5 +76,7 @@ namespace ThinknextSoft.Models
         public string? StudentPhotoPath { get; set; }
         [NotMapped]
         public List<string> SelectedCourses { get; set; }
+        public DateTime? CurrentDate { get; set; }
+        public string? IDNo { get; set; }
     }
 }

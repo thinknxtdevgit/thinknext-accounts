@@ -10,7 +10,7 @@ using System.ComponentModel.DataAnnotations.Schema;
     { public int? EnquiryNo { get; set; }
         public string? TrainingMode { get; set; }
         public string? BatchCode { get; set; }
-
+        public string? BatchTiming { get; set; }
         public string? Session { get; set; }
         [Column("CollegeName")]
         [Display(Name = "College Name")]

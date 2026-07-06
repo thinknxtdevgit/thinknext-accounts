@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -29,65 +29,120 @@ namespace ThinknextSoft.Controllers
         public async Task<IActionResult> GetAdmissionAlerts()
         {
             DateTime today = DateTime.Today;
+            DateTime endDate = today.AddDays(2);
 
-            DateTime targetDate = today.AddDays(-2);
+            // Fetch only required fields of Admissions to avoid loading heavy columns (e.g. Image)
+            var admissionsData = await _context.Admissions
+                .Select(x => new
+                {
+                    x.GroupName,
+                    x.AdmissionDate,
+                    x.AdmissionStatus,
+                    x.StudentName,
+                    x.FatherName,
+                    x.EmailID,
+                    x.StudentMobileNo,
+                    x.IDNo,
+                    x.Course,
+                    x.TrainingMode,
+                    x.TrainingBatch
+                })
+                .ToListAsync();
 
-            var students = await _context.Admissions.ToListAsync();
-
-            var filteredStudents = students
-                .Where(x =>
+            var filteredStudents = admissionsData
+                .Select(x =>
                 {
                     DateTime finalDate;
+                    DateTime? maxGroupDate = null;
 
-                    // RESCHEDULE DATE EXISTS
                     if (!string.IsNullOrWhiteSpace(x.GroupName))
                     {
-                        string lastDate =
-                            x.GroupName
+                        var dates = x.GroupName
                             .Split(',')
-                            .Last()
-                            .Trim();
+                            .Select(d => DateTime.Parse(d.Trim()))
+                            .ToList();
 
-                        if (!DateTime.TryParse(lastDate, out finalDate))
-                            return false;
+                        maxGroupDate = dates.Max();
+                        finalDate = maxGroupDate.Value;
                     }
                     else
                     {
-                        // ORIGINAL ADMISSION DATE
-                        if (x.AdmissionDate == null)
-                            return false;
+                        if (!x.AdmissionDate.HasValue)
+                            return null;
 
-                        finalDate = Convert.ToDateTime(x.AdmissionDate);
+                        finalDate = x.AdmissionDate.Value;
                     }
 
                     bool validStatus =
                         string.IsNullOrWhiteSpace(x.AdmissionStatus)
-                        ||
-                        (
-                            x.AdmissionStatus != "Joined"
-                            &&
-                            x.AdmissionStatus != "Not Joined"
-                        );
+                        || (x.AdmissionStatus != "Joined" && x.AdmissionStatus != "Not Joined");
 
-                    return
-                        finalDate.Date == targetDate.Date
-                        &&
-                        validStatus;
+                    if (!(finalDate.Date > today && finalDate.Date <= endDate && validStatus))
+                        return null;
+
+                    return x;
                 })
+                .Where(x => x != null)
                 .OrderByDescending(x => x.IDNo)
-                .Select(x => new
+                .ToList();
+
+            // Fetch only required fields of Enquiries matching candidate names and mobile numbers
+            var studentNames = filteredStudents.Select(s => s.StudentName).Where(n => n != null).ToList();
+            var mobileNumbers = filteredStudents.Select(s => s.StudentMobileNo).Where(m => m != null).ToList();
+
+            var enquiries = await _context.Enquiries
+                .Where(e => studentNames.Contains(e.StudentName) && mobileNumbers.Contains(e.MobileNumber))
+                .Select(e => new
+                {
+                    e.StudentName,
+                    e.FatherName,
+                    e.Email,
+                    e.MobileNumber,
+                    e.PursingStatus
+                })
+                .ToListAsync();
+
+            var finalAlerts = filteredStudents.Select(x =>
+            {
+                DateTime? maxGroupDate = null;
+                if (!string.IsNullOrWhiteSpace(x.GroupName))
+                {
+                    var dates = x.GroupName
+                        .Split(',')
+                        .Select(d => DateTime.Parse(d.Trim()))
+                        .ToList();
+                    maxGroupDate = dates.Max();
+                }
+
+                var match = enquiries.FirstOrDefault(e =>
+                    string.Equals(e.StudentName?.Trim(), x.StudentName?.Trim(), StringComparison.OrdinalIgnoreCase) &&
+                    string.Equals(e.FatherName?.Trim(), x.FatherName?.Trim(), StringComparison.OrdinalIgnoreCase) &&
+                    string.Equals(e.Email?.Trim(), x.EmailID?.Trim(), StringComparison.OrdinalIgnoreCase) &&
+                    string.Equals(e.MobileNumber?.Trim(), x.StudentMobileNo?.Trim(), StringComparison.OrdinalIgnoreCase));
+
+                return new
                 {
                     x.StudentName,
                     x.IDNo,
                     x.Course,
                     x.StudentMobileNo,
                     x.AdmissionStatus,
-                    x.AdmissionDate,
-                    x.GroupName
-                })
-                .ToList();
 
-            return Json(filteredStudents);
+                    AdmissionDate =
+                        maxGroupDate.HasValue
+                            ? maxGroupDate.Value.ToString("yyyy-MM-dd")
+                            : (x.AdmissionDate.HasValue
+                                ? x.AdmissionDate.Value.ToString("yyyy-MM-dd")
+                                : "N/A"),
+
+                    x.TrainingMode,
+                    x.GroupName,
+                    x.TrainingBatch,
+                    PursingStatus = match?.PursingStatus ?? "N/A"
+                };
+            }).ToList();
+
+            return Json(finalAlerts);
         }
 
         [HttpPost]

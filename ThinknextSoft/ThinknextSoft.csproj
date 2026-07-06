@@ -8,6 +8,7 @@
 
   <ItemGroup>
     <Content Remove="Views\EnquirytoAdmission\Registration_Admissions.cshtml" />
+    <Content Remove="Views\Registration_Admissions\PrintAdmission.cshtml" />
     <Content Remove="Views\Search\SearchallFiled.cshtml" />
     <Content Remove="wwwroot\Reports\DuplicateReport.rdlc" />
     <Content Remove="wwwroot\Reports\FeeReport.rdlc" />
@@ -75,11 +76,13 @@
   <ItemGroup>
     <_ContentIncludedByDefault Remove="Views\Admission\pendingstudents.cshtml" />
     <_ContentIncludedByDefault Remove="Views\EnquirytoAdmission\Registration_Admissions.cshtml" />
+    <_ContentIncludedByDefault Remove="Views\Registration_Admissions\PrintAdmission.cshtml" />
     <_ContentIncludedByDefault Remove="Views\Search\SearchallFiled.cshtml" />
   </ItemGroup>
 
   <ItemGroup>
     <None Include="Views\EnquirytoAdmission\Registration_Admissions.cshtml" />
+    <None Include="Views\Registration_Admissions\PrintAdmission.cshtml" />
     <None Include="Views\Search\SearchallFiled.cshtml" />
   </ItemGroup>
 
@@ -89,6 +92,10 @@
 
   <ItemGroup>
     <UpToDateCheckInput Remove="Views\EnquirytoAdmission\Registration_Admissions.cshtml" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <UpToDateCheckInput Remove="Views\Registration_Admissions\PrintAdmission.cshtml" />
   </ItemGroup>
 
 </Project>

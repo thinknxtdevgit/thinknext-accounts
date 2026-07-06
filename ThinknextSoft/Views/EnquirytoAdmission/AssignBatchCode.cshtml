@@ -1,4 +1,4 @@
-﻿@model ThinknextSoft.Models.LedgerAdmissionViewModel
+@model ThinknextSoft.Models.LedgerAdmissionViewModel
 
 @{
     ViewData["Title"] = "Assign Batch Codes";
@@ -17,6 +17,20 @@
 {
     <div class="alert alert-success">
         @TempData["Success"]
+    </div>
+}
+
+@if (ViewBag.Message != null)
+{
+    <div class="alert alert-danger">
+        @ViewBag.Message
+    </div>
+}
+
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger">
+        @TempData["ErrorMessage"]
     </div>
 }
 
@@ -126,7 +140,12 @@
                            class="form-control"
                            readonly />
                 </div>
-
+                <div class="col-md-3 mt-2">
+                    <label>Batch Timing</label>
+                    <input asp-for="Admission.BatchTiming"
+                           class="form-control"
+                           placeholder="Enter Batch Timing" />
+                </div>
                 <div class="col-md-3" style="margin-top:38px;">
                     <button type="submit" class="btn btn-primary px-5" id="generatePdf">Save</button>
 
@@ -361,36 +380,6 @@
             }
         });
     </script>
-
-   @*  <script>
-        $(document).ready(function () {
-            $('#batchCodeSelect').multiselect({
-                includeSelectAllOption: true,   // "Select All"
-                enableFiltering: true,          // Search box
-                buttonWidth: '100%',
-                maxHeight: 300,
-                nonSelectedText: 'Select Batch Code',
-                numberDisplayed: 2
-            });
-        });
-    </script>
-    <script>
-        $(document).ready(function () {
-
-            $("#batchCodeSelect").on("change", function () {
-
-                var selectedValues = $("#batchCodeSelect option:selected")
-                    .map(function () {
-                        return $(this).val();
-                    })
-                    .get()
-                    .join(", ");
-
-                $("#selectedBatchCodes").val(selectedValues);
-            });
-
-        });
-    </script> *@
 
     <script>
         $("#idAddbatchcode").submit(function (e) {

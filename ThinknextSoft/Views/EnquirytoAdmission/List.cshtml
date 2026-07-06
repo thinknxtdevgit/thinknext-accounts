@@ -1,4 +1,4 @@
-﻿@model IEnumerable<ThinknextSoft.Models.Enquiry>
+@model IEnumerable<ThinknextSoft.Models.Enquiry>
 
 
 @{
@@ -16,12 +16,48 @@
 
 
 
+
+
+
+<form id="filterForm" method="get" asp-action="List" class="row mb-3">
+    <div class="col-12 mb-2">
+        <div class="form-check form-check-inline">
+            <input class="form-check-input" type="radio" name="dateFilter" id="dateFilterBetween" value="BetweenDate" @(ViewBag.DateFilter == "BetweenDate" || string.IsNullOrEmpty(ViewBag.DateFilter) ? "checked" : "")>
+            <label class="form-check-label" for="dateFilterBetween">Between Date</label>
+        </div>
+        <div class="form-check form-check-inline">
+            <input class="form-check-input" type="radio" name="dateFilter" id="dateFilterAll" value="AllDates" @(ViewBag.DateFilter == "AllDates" ? "checked" : "")>
+            <label class="form-check-label" for="dateFilterAll">All Dates</label>
+        </div>
+    </div>
+
+    <div class="col-md-3 date-inputs">
+        <label>From Date</label>
+        <input type="date"
+               name="fromDate"
+               value="@ViewBag.FromDate"
+               class="form-control" />
+    </div>
+
+    <div class="col-md-3 date-inputs">
+        <label>To Date</label>
+        <input type="date"
+               name="toDate"
+               value="@ViewBag.ToDate"
+               class="form-control" />
+    </div>
+
+    <div class="col-md-2 date-inputs" style="margin-top:31px;">
+        <button type="submit" class="btn btn-primary">
+            Search
+        </button>
+    </div>
+
+</form>
+<br />
 <a href="/EnquirytoAdmission/ExportAllEnquiries" class="btn btn-success">
     Download All Enquiries Excel
 </a>
-
-
-
 <div style="margin-bottom:15px; text-align:right;">
     <input type="text" id="searchBox" class="form-control" style="width:300px; display:inline-block;" placeholder="Search here...">
 </div>
@@ -67,14 +103,6 @@
                 </td>
 
                 <td class="text-center">
-       
-                    <a asp-controller="EnquirytoAdmission"
-                       asp-action="AdmissionForm"
-                       asp-route-enquiryId="@item.EnquiryNo"
-                       class="btn btn-sm btn-success">
-                        Enquiry to Admission
-                    </a>
-
                     <!-- Counselor Button -->
                     <a asp-controller="EnquirytoAdmission"
                        asp-action="Counselor"
@@ -82,6 +110,15 @@
                        class="btn btn-sm btn-info mt-1">
                         Counselor
                     </a>
+
+                    <a asp-controller="EnquirytoAdmission"
+                       asp-action="AdmissionForm"
+                       asp-route-enquiryId="@item.EnquiryNo"
+                       class="btn btn-sm btn-success">
+                        Enquiry to Admission
+                    </a>
+
+                  
                    
                 </td>
 
@@ -101,6 +138,34 @@
 </div>
 @section Scripts {
     <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const radioBetween = document.getElementById("dateFilterBetween");
+            const radioAll = document.getElementById("dateFilterAll");
+            const dateInputs = document.querySelectorAll(".date-inputs");
+            const filterForm = document.getElementById("filterForm");
+
+            function toggleDateInputs() {
+                if (radioAll && radioAll.checked) {
+                    dateInputs.forEach(el => el.style.display = "none");
+                } else if (dateInputs) {
+                    dateInputs.forEach(el => el.style.display = "");
+                }
+            }
+
+            if (radioBetween && radioAll) {
+                toggleDateInputs();
+
+                radioBetween.addEventListener("change", function () {
+                    toggleDateInputs();
+                });
+
+                radioAll.addEventListener("change", function () {
+                    toggleDateInputs();
+                    filterForm.submit();
+                });
+            }
+        });
+
         function openInExcel() {
             let table = document.getElementById("EnquiryTable").outerHTML;
             let url = 'data:application/vnd.ms-excel,' + encodeURIComponent(table);

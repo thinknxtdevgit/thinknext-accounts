@@ -172,6 +172,449 @@ namespace ThinknextSoft.Controllers
             return View("CreditDebitFee", model);
         }
 
+        // Add this method to CreditDebitFeeController.cs
+        [HttpPost]
+        public async Task<IActionResult> PrintByIDNo(Ledger ledger)
+        {
+            if (ledger.IDNo == null || ledger.IDNo == 0)
+            {
+                TempData["ErrorMessage"] = "Please enter ID No!";
+                return RedirectToAction("CreditDebitFee");
+            }
+
+            // Fetch all required data directly from database (same as Find method)
+            double id = ledger.IDNo ?? 0;
+
+            // Admission details
+            var admission = await _context.Admissions
+                .AsNoTracking()
+                .FirstOrDefaultAsync(x => x.IDNo == id);
+
+            // Ledger history
+            var history = await _context.Ledger
+                .Where(x => x.IDNo == id)
+                .AsNoTracking()
+                .ToListAsync();
+
+            if (!history.Any() && admission == null)
+            {
+                TempData["ErrorMessage"] = "No record found for the given ID!";
+                return RedirectToAction("CreditDebitFee");
+            }
+
+            // Base ledger find (same logic as Find method)
+            var baseLedger = history
+                .Where(l => !string.IsNullOrEmpty(l.InstallmentName) && l.InstallmentName.Contains(","))
+                .OrderByDescending(l => l.DateEntry)
+                .FirstOrDefault() ?? history
+                .OrderByDescending(l => l.DateEntry)
+                .FirstOrDefault();
+
+            // Prepare installments (same logic as Find method)
+            var installments = new List<InstallmentViewModel>();
+
+            if (baseLedger != null)
+            {
+                if (baseLedger.InstallmentName != null && baseLedger.InstallmentName.Contains(","))
+                {
+                    // old format (comma separated)
+                    var names = (baseLedger.InstallmentName ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries);
+                    var paid = (baseLedger.InstallmentPaid ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries);
+                    var dates = (baseLedger.NextDateInstallment ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries);
+
+                    for (int i = 0; i < names.Length; i++)
+                    {
+                        string name = names[i].Trim();
+                        string paidVal = i < paid.Length ? paid[i].Trim() : "0";
+                        string nextDate = i < dates.Length ? dates[i].Trim() : "";
+
+                        decimal totalPaid = history
+                            .Where(h => h.InstallmentName != null && h.InstallmentName.Contains(name) && h.Credit.HasValue)
+                            .Sum(h => (decimal)h.Credit.Value);
+
+                        decimal expected = decimal.TryParse(paidVal, out var expAmt) ? expAmt : 0;
+                        decimal remaining = expected - totalPaid;
+                        if (remaining < 0) remaining = 0;
+
+                        installments.Add(new InstallmentViewModel
+                        {
+                            InstallmentName = name,
+                            InstallmentPaid = expected.ToString(),
+                            PaidAmount = totalPaid.ToString(),
+                            NextDateInstallment = nextDate,
+                            RemainingAmountInstallment = remaining.ToString(),
+                            IsCompleted = remaining <= 0
+                        });
+                    }
+                }
+                else
+                {
+                    // new format (each installment in separate row)
+                    var grouped = history
+                        .Where(h => !string.IsNullOrEmpty(h.InstallmentName))
+                        .GroupBy(h => h.InstallmentName);
+
+                    foreach (var grp in grouped)
+                    {
+                        string name = grp.Key;
+                        //decimal totalCredit = grp.Where(g => g.Credit.HasValue).Sum(g => (decimal)g.Credit.Value);
+                        decimal groupTotalCredit = grp.Where(g => g.Credit.HasValue)
+                               .Sum(g => (decimal)g.Credit.Value);
+                        decimal expectedAmount = grp.Where(g => g.Debit.HasValue).Sum(g => (decimal)g.Debit.Value);
+                        string nextDate = grp.Max(g => g.NextDateInstallment);
+
+                        decimal remaining = expectedAmount - groupTotalCredit;
+                        if (remaining < 0) remaining = 0;
+
+                        installments.Add(new InstallmentViewModel
+                        {
+                            InstallmentName = name,
+                            InstallmentPaid = expectedAmount.ToString(),
+                            PaidAmount = groupTotalCredit.ToString(),
+                            NextDateInstallment = nextDate,
+                            RemainingAmountInstallment = remaining.ToString(),
+                            IsCompleted = remaining <= 0
+                        });
+                    }
+                }
+            }
+
+            // Calculate totals (same as in view)
+            decimal totalDebit = history.Sum(x => x.Debit ?? 0);
+            decimal totalCredit = history.Sum(x => x.Credit ?? 0);
+            decimal balance = totalDebit - totalCredit;
+
+            // Generate PDF
+            var stream = GenerateFullReportPdf(admission, history, installments, totalDebit, totalCredit, balance);
+            Response.Headers.Add("Content-Disposition", "inline; filename=Student_Account_Report.pdf");
+            return File(stream.ToArray(), "application/pdf");
+        }
+
+        private MemoryStream GenerateFullReportPdf(Admission admission, List<Ledger> history,
+            List<InstallmentViewModel> installments, decimal totalDebit, decimal totalCredit, decimal balance)
+        {
+            var ms = new MemoryStream();
+            Document doc = new Document(PageSize.A4, 40, 40, 40, 40);
+            PdfWriter.GetInstance(doc, ms).CloseStream = false;
+            doc.Open();
+
+            var titleFont = FontFactory.GetFont(FontFactory.HELVETICA_BOLD, 16);
+            var subTitleFont = FontFactory.GetFont(FontFactory.HELVETICA_BOLD, 12);
+            var normalFont = FontFactory.GetFont(FontFactory.HELVETICA, 10);
+            var boldFont = FontFactory.GetFont(FontFactory.HELVETICA_BOLD, 10);
+            var smallFont = FontFactory.GetFont(FontFactory.HELVETICA, 9);
+
+            // === Header with Logo ===
+            PdfPTable headerTable = new PdfPTable(2);
+            headerTable.WidthPercentage = 100;
+            headerTable.SetWidths(new float[] { 20, 80 });
+
+            // Logo
+            string logoPath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "images", "ThinkNEXT Systems Pvt. Ltd..jpg");
+            if (System.IO.File.Exists(logoPath))
+            {
+                var logo = iTextSharp.text.Image.GetInstance(logoPath);
+                logo.ScaleAbsolute(130f, 130f);
+                PdfPCell logoCell = new PdfPCell(logo)
+                {
+                    Border = Rectangle.NO_BORDER,
+                    HorizontalAlignment = Element.ALIGN_LEFT,
+                    VerticalAlignment = Element.ALIGN_MIDDLE,
+                    PaddingBottom = 5
+                };
+                headerTable.AddCell(logoCell);
+            }
+            else
+            {
+                headerTable.AddCell(new PdfPCell(new Phrase("")) { Border = Rectangle.NO_BORDER });
+            }
+
+            // Title
+            PdfPCell titleCell = new PdfPCell();
+            titleCell.Border = Rectangle.NO_BORDER;
+            titleCell.HorizontalAlignment = Element.ALIGN_CENTER;
+            titleCell.VerticalAlignment = Element.ALIGN_MIDDLE;
+
+            Paragraph titlePara = new Paragraph("ThinkNEXT Systems Private Limited", titleFont)
+            {
+                Alignment = Element.ALIGN_CENTER,
+                SpacingAfter = 2
+            };
+            titleCell.AddElement(titlePara);
+
+            Paragraph addressPara = new Paragraph("S.C.F. 113, TF, Sector-65, Phase-11, Mohali (Chandigarh)", normalFont)
+            {
+                Alignment = Element.ALIGN_CENTER,
+                SpacingAfter = 5
+            };
+            titleCell.AddElement(addressPara);
+
+            headerTable.AddCell(titleCell);
+            doc.Add(headerTable);
+
+            // Report Title
+            doc.Add(new Paragraph("STUDENT ACCOUNT DETAILS REPORT", subTitleFont)
+            {
+                Alignment = Element.ALIGN_CENTER,
+                SpacingBefore = 10f,
+                SpacingAfter = 15f
+            });
+
+            // === Student Information Section ===
+            if (admission != null)
+            {
+                PdfPTable studentInfoTable = new PdfPTable(4);
+                studentInfoTable.WidthPercentage = 100;
+                studentInfoTable.SpacingBefore = 10f;
+                studentInfoTable.SpacingAfter = 15f;
+                studentInfoTable.SetWidths(new float[] { 20, 30, 20, 30 });
+
+                void AddStudentRow(string label1, string value1, string label2, string value2)
+                {
+                    studentInfoTable.AddCell(new PdfPCell(new Phrase(label1, boldFont))
+                    {
+                        Border = Rectangle.NO_BORDER,
+                        PaddingBottom = 6f
+                    });
+                    studentInfoTable.AddCell(new PdfPCell(new Phrase(value1 ?? "", normalFont))
+                    {
+                        Border = Rectangle.BOTTOM_BORDER,
+                        PaddingBottom = 6f
+                    });
+                    studentInfoTable.AddCell(new PdfPCell(new Phrase(label2, boldFont))
+                    {
+                        Border = Rectangle.NO_BORDER,
+                        PaddingBottom = 6f
+                    });
+                    studentInfoTable.AddCell(new PdfPCell(new Phrase(value2 ?? "", normalFont))
+                    {
+                        Border = Rectangle.BOTTOM_BORDER,
+                        PaddingBottom = 6f
+                    });
+                }
+                //AddStudentRow("ID No:", admission.IDNo.ToString(),"Student Name:", admission.StudentName ?? "");
+                AddStudentRow("ID No:", admission.IDNo.ToString() ?? "", "Student Name:", admission.StudentName ?? "");
+                AddStudentRow("Father Name:", admission.FatherName ?? "", "Training Mode:", admission.TrainingMode ?? "");
+                AddStudentRow("College:", admission.CollegeName ?? "", "Course:", admission.Course ?? "");
+                AddStudentRow("Session:", admission.Session ?? "", "Training Batch:", admission.TrainingBatch ?? "");
+                AddStudentRow("Gender:", admission.Gender ?? "", "Mobile No:", admission.StudentMobileNo ?? "");
+                studentInfoTable.AddCell(new PdfPCell(new Phrase("Address:", boldFont))
+                {
+                    Border = Rectangle.NO_BORDER,
+                    PaddingBottom = 6f
+                });
+
+                studentInfoTable.AddCell(new PdfPCell(new Phrase(admission.CorrespondanceAddress ?? "", normalFont))
+                {
+                    Border = Rectangle.NO_BORDER,   // ❌ underline removed
+                    Colspan = 3,
+                    PaddingBottom = 6f
+                });
+
+                doc.Add(studentInfoTable);
+            }
+
+            // === Installments Section ===
+            if (installments != null && installments.Any())
+            {
+                doc.Add(new Paragraph("INSTALLMENT DETAILS", boldFont)
+                {
+                    SpacingBefore = 15f,
+                    SpacingAfter = 8f
+                });
+
+                PdfPTable installmentTable = new PdfPTable(5);
+                installmentTable.WidthPercentage = 100;
+                installmentTable.SetWidths(new float[] { 25, 20, 20, 20, 15 });
+
+                // Table headers
+                string[] installmentHeaders = { "Installment Name", "Installment Amount", "Next Date", "Paid Amount", "Remaining" };
+                foreach (var header in installmentHeaders)
+                {
+                    PdfPCell headerCell = new PdfPCell(new Phrase(header, boldFont))
+                    {
+                        BackgroundColor = new BaseColor(220, 220, 220),
+                        HorizontalAlignment = Element.ALIGN_CENTER,
+                        Padding = 5
+                    };
+                    installmentTable.AddCell(headerCell);
+                }
+
+                // Table rows
+                foreach (var installment in installments)
+                {
+                    installmentTable.AddCell(new PdfPCell(new Phrase(installment.InstallmentName ?? "", normalFont)) { Padding = 4 });
+                    installmentTable.AddCell(new PdfPCell(new Phrase(installment.InstallmentPaid ?? "0", normalFont))
+                    {
+                        HorizontalAlignment = Element.ALIGN_RIGHT,
+                        Padding = 4
+                    });
+
+                    DateTime nextDate;
+                    string dateStr = DateTime.TryParse(installment.NextDateInstallment, out nextDate) ?
+                        nextDate.ToString("dd/MM/yyyy") : "";
+                    installmentTable.AddCell(new PdfPCell(new Phrase(dateStr, normalFont)) { Padding = 4 });
+
+                    installmentTable.AddCell(new PdfPCell(new Phrase(installment.PaidAmount ?? "0", normalFont))
+                    {
+                        HorizontalAlignment = Element.ALIGN_RIGHT,
+                        Padding = 4
+                    });
+
+                    installmentTable.AddCell(new PdfPCell(new Phrase(installment.RemainingAmountInstallment ?? "0", normalFont))
+                    {
+                        HorizontalAlignment = Element.ALIGN_RIGHT,
+                        Padding = 4
+                    });
+                }
+
+                doc.Add(installmentTable);
+            }
+
+            // === Fee History Section ===
+            //if (history != null && history.Any())
+            //{
+            //    doc.Add(new Paragraph("FEE HISTORY", boldFont)
+            //    {
+            //        SpacingBefore = 20f,
+            //        SpacingAfter = 8f
+            //    });
+
+            //    PdfPTable historyTable = new PdfPTable(6);
+            //    historyTable.WidthPercentage = 100;
+            //    historyTable.SetWidths(new float[] { 15, 15, 35, 12, 12, 11 });
+
+            //    // Table headers
+            //    string[] historyHeaders = { "Date", "Receipt No", "Particulars", "Installment", "Debit", "Credit", "Balance" };
+            //    foreach (var header in historyHeaders)
+            //    {
+            //        PdfPCell headerCell = new PdfPCell(new Phrase(header, boldFont))
+            //        {
+            //            BackgroundColor = new BaseColor(220, 220, 220),
+            //            HorizontalAlignment = Element.ALIGN_CENTER,
+            //            Padding = 5
+            //        };
+            //        historyTable.AddCell(headerCell);
+            //    }
+
+            //    // Calculate running balance
+            //    decimal runningBalance = 0;
+            //    var sortedHistory = history
+            //        .OrderBy(l => l.ReceiptNo.HasValue && l.ReceiptNo > 0)
+            //        .ThenBy(l => l.DateEntry)
+            //        .ThenByDescending(l => (l.Debit ?? 0) > 0)
+            //        .ToList();
+
+            //    foreach (var item in sortedHistory)
+            //    {
+            //        decimal debit = item.Debit ?? 0;
+            //        decimal credit = item.Credit ?? 0;
+            //        runningBalance += (debit - credit);
+
+            //        historyTable.AddCell(new PdfPCell(new Phrase(item.DateEntry?.ToString("dd/MM/yyyy") ?? "", normalFont)) { Padding = 4 });
+            //        historyTable.AddCell(new PdfPCell(new Phrase(item.ReceiptNo?.ToString() ?? "", normalFont)) { Padding = 4 });
+            //        historyTable.AddCell(new PdfPCell(new Phrase(item.Particulars ?? "", normalFont)) { Padding = 4 });
+            //        historyTable.AddCell(new PdfPCell(new Phrase(item.InstallmentName ?? "", normalFont)) { Padding = 4 });
+            //        historyTable.AddCell(new PdfPCell(new Phrase(debit.ToString("F0"), normalFont))
+            //        {
+            //            HorizontalAlignment = Element.ALIGN_RIGHT,
+            //            Padding = 4
+            //        });
+            //        historyTable.AddCell(new PdfPCell(new Phrase(credit.ToString("F0"), normalFont))
+            //        {
+            //            HorizontalAlignment = Element.ALIGN_RIGHT,
+            //            Padding = 4
+            //        });
+            //        historyTable.AddCell(new PdfPCell(new Phrase(runningBalance.ToString("F0"), normalFont))
+            //        {
+            //            HorizontalAlignment = Element.ALIGN_RIGHT,
+            //            Padding = 4
+            //        });
+            //    }
+
+            //    // Total row
+            //    PdfPCell totalLabelCell = new PdfPCell(new Phrase("TOTAL", boldFont))
+            //    {
+            //        Colspan = 4,
+            //        HorizontalAlignment = Element.ALIGN_CENTER,
+            //        Padding = 5,
+            //        BackgroundColor = new BaseColor(230, 230, 250)
+            //    };
+            //    historyTable.AddCell(totalLabelCell);
+
+            //    historyTable.AddCell(new PdfPCell(new Phrase(totalDebit.ToString("F0"), boldFont))
+            //    {
+            //        HorizontalAlignment = Element.ALIGN_RIGHT,
+            //        Padding = 5,
+            //        BackgroundColor = new BaseColor(230, 230, 250)
+            //    });
+
+            //    historyTable.AddCell(new PdfPCell(new Phrase(totalCredit.ToString("F0"), boldFont))
+            //    {
+            //        HorizontalAlignment = Element.ALIGN_RIGHT,
+            //        Padding = 5,
+            //        BackgroundColor = new BaseColor(230, 230, 250)
+            //    });
+
+            //    historyTable.AddCell(new PdfPCell(new Phrase(balance.ToString("F0"), boldFont))
+            //    {
+            //        HorizontalAlignment = Element.ALIGN_RIGHT,
+            //        Padding = 5,
+            //        BackgroundColor = new BaseColor(230, 230, 250)
+            //    });
+
+            //    doc.Add(historyTable);
+            //}
+
+            // === Summary Section ===
+            doc.Add(new Paragraph("\n"));
+
+            PdfPTable summaryTable = new PdfPTable(3);
+            summaryTable.WidthPercentage = 100;
+            summaryTable.SetWidths(new float[] { 33, 33, 34 });
+
+            PdfPCell summaryCell1 = new PdfPCell(new Phrase($"Total Debit: {totalDebit:F0}", boldFont))
+            {
+                BackgroundColor = new BaseColor(173, 216, 230), // Light blue
+                HorizontalAlignment = Element.ALIGN_CENTER,
+                Padding = 8
+            };
+
+            PdfPCell summaryCell2 = new PdfPCell(new Phrase($"Total Credit: {totalCredit:F0}", boldFont))
+            {
+                BackgroundColor = new BaseColor(144, 238, 144), // Light green
+                HorizontalAlignment = Element.ALIGN_CENTER,
+                Padding = 8
+            };
+
+            PdfPCell summaryCell3 = new PdfPCell(new Phrase($"Balance: {balance:F0}", boldFont))
+            {
+                BackgroundColor = new BaseColor(255, 228, 181), // Light orange
+                HorizontalAlignment = Element.ALIGN_CENTER,
+                Padding = 8
+            };
+
+            summaryTable.AddCell(summaryCell1);
+            summaryTable.AddCell(summaryCell2);
+            summaryTable.AddCell(summaryCell3);
+
+            doc.Add(summaryTable);
+
+            // === Footer ===
+            doc.Add(new Paragraph("\n\n"));
+            doc.Add(new Paragraph($"Report Generated On: {DateTime.Now.ToString("dd/MM/yyyy hh:mm tt")}", smallFont)
+            {
+                Alignment = Element.ALIGN_RIGHT
+            });
+
+            doc.Close();
+            ms.Position = 0;
+            return ms;
+        }
+
+
+
+
 
         [HttpGet]
         public IActionResult CreditDebitFee(long? idNo)

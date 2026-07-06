@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
+using Org.BouncyCastle.Asn1.IsisMtt.X509;
 using ThinknextSoft.Dbcontext;
 using ThinknextSoft.Models;
 
@@ -157,7 +158,8 @@ namespace ThinknextSoft.Controllers
             if (command == "Find")
             {
                 var admission = await _context.Admissions.FirstOrDefaultAsync(a => a.IDNo == model.IDNo);
-              
+                var enquiry = await _context.Enquiries
+       .FirstOrDefaultAsync(x => x.IDNo == model.IDNo.ToString());
                 if (admission != null)
                 {
                     model = admission;
@@ -211,7 +213,8 @@ namespace ThinknextSoft.Controllers
                 // ---------------- FIND EXISTING ----------------
                 var admission = await _context.Admissions.FirstOrDefaultAsync(a => a.IDNo == model.IDNo);
                 var ledgerExists = await _context.Ledger.AnyAsync(l => l.IDNo == model.IDNo && l.TransactionType == "Debit");
-
+                var enquiry = await _context.Enquiries
+    .FirstOrDefaultAsync(x => x.IDNo == model.IDNo.ToString());
                 bool isNew = admission == null;
 
                 if (isNew)
@@ -310,7 +313,7 @@ namespace ThinknextSoft.Controllers
                                 Course = model.Course ?? "",
                                 StudentName = model.StudentName ?? "",
                                 FatherName = model.FatherName ?? "",
-
+                                Semester = model.TrainingBatch,
                                 UserID = userId?.ToString() ?? "",
                                 TransactionType = "Debit",
                                 InstallmentName = installmentNames[i],
@@ -324,6 +327,9 @@ namespace ThinknextSoft.Controllers
                         }
 
                         await _context.SaveChangesAsync();
+                        Console.WriteLine("Before Webhook");
+                        await SendToPabbly(admission, enquiry);
+                        Console.WriteLine("After Webhook");
                     }
                 }
                 else
@@ -361,8 +367,9 @@ namespace ThinknextSoft.Controllers
                             Particulars = "Training Fee"
                         });
                     }
-
+                
                     await _context.SaveChangesAsync();
+                   
                 }
 
                 TempData["Message"] = isNew ? "Saved successfully" : "Updated successfully";
@@ -373,8 +380,66 @@ namespace ThinknextSoft.Controllers
         }
 
 
+        private async Task SendToPabbly(Admission admission, Enquiry enquiry)
+        {
+            Console.WriteLine("========== Pabbly Webhook ==========");
 
+            Console.WriteLine($"IDNo : {admission.IDNo}");
+            Console.WriteLine($"StudentName : {admission.StudentName}");
+            Console.WriteLine($"Email : {admission.EmailID}");
+            Console.WriteLine($"Mobile : {admission.StudentMobileNo}");
+            Console.WriteLine($"StudentPhotoPath : {enquiry.StudentPhotoPath}");
 
+            string imageName = admission.Image != null
+                ? System.Text.Encoding.UTF8.GetString(admission.Image)
+                : "";
+
+            Console.WriteLine($"Image : {imageName}");
+
+            using (HttpClient client = new HttpClient())
+            {
+                string url =
+                    "https://connect.pabbly.com/workflow/sendwebhookdata/IjU3NjcwNTY5MDYzNTA0MzA1MjY4NTUzMjUxMzYi_pc"
+                    + "?IDNo=" + Uri.EscapeDataString(admission.IDNo.ToString())
+                    + "&StudentName=" + Uri.EscapeDataString(admission.StudentName ?? "")
+                    + "&Email=" + Uri.EscapeDataString(admission.EmailID ?? "")
+                    + "&MobileNumber=" + Uri.EscapeDataString(admission.StudentMobileNo ?? "")
+                        + "&StudentPhoto=" + (enquiry.StudentPhotoPath ?? "");
+                Console.WriteLine("Webhook URL:");
+                Console.WriteLine(url);
+
+                HttpResponseMessage response = await client.GetAsync(url);
+
+                Console.WriteLine($"Status Code : {response.StatusCode}");
+
+                string result = await response.Content.ReadAsStringAsync();
+
+                Console.WriteLine("Response:");
+                Console.WriteLine(result);
+
+                Console.WriteLine("====================================");
+            }
+        }
+
+        public async Task<IActionResult> PrintAdmission(int id)
+        {
+            var admission = await _context.Admissions
+                .FirstOrDefaultAsync(x => x.IDNo == id);
+
+            if (admission == null)
+            {
+                return NotFound();
+            }
+
+            var ledger = await _context.Ledger
+                .Where(x => x.IDNo == id)
+                .OrderBy(x => x.DateEntry)
+                .ToListAsync();
+
+            ViewBag.Ledger = ledger;
+
+            return View(admission);
+        }
 
 
 

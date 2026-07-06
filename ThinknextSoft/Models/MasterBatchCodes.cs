@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace ThinknextSoft.Models
 {
@@ -7,5 +8,7 @@ namespace ThinknextSoft.Models
         [Key]
         public int id { get; set; }
         public string BatchCode { get; set; }
+        [NotMapped]
+        public string? BatchTiming { get; set; }
     }
 }

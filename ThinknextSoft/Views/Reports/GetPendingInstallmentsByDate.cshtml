@@ -170,7 +170,7 @@
 
 <div class="container-fluid py-4">
 
-    <h2 class="mb-4 report-title">Pending Installments Report</h2>
+    <h2 class="mb-4 report-title">Pending Fee Report</h2>
 
     <div class="filter-card mb-4">
         <form method="get" asp-action="GetPendingInstallmentsByDate" class="row g-3 align-items-end">
@@ -178,9 +178,15 @@
                 <label for="fromDate" class="form-label fw-bold text-secondary small">From Date</label>
                 <input type="date" id="fromDate" name="fromDate" class="form-control" value="@ViewBag.FromDate" />
             </div>
-            <div class="col-md-2">
+          @*   <div class="col-md-2">
                 <label for="toDate" class="form-label fw-bold text-secondary small">To Date</label>
                 <input type="date" id="toDate" name="toDate" class="form-control" value="@ViewBag.ToDate" />
+            </div> *@
+
+            <div class="col-md-2">
+                <label for="toDate" class="form-label fw-bold text-secondary small">To Date</label>
+                <input type="date" id="toDate" name="toDate" class="form-control"
+                       value="@DateTime.Now.ToString("yyyy-MM-dd")" />
             </div>
             <div class="col-md-12 mt-2">
                 <label class="form-label fw-bold text-secondary small">Student Status Filter</label>
@@ -291,6 +297,7 @@
                             <th class="col-xs fw-bold">Credit</th>
                             <th class="col-xs fw-bold">Pending</th>
                             <th class="col-sm fw-bold">Last Txn</th>
+                            <th class="col-sm fw-bold">WhatsApp</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -304,7 +311,7 @@
                                 <td>@item.Course</td>
                                 <td>@item.TrainingMode</td>
                                 <td class="text-center">@item.StudentMobileNo</td>
-                                <td class="text-center">@item.WhatsAppNumber</td>
+                                <td class="text-center">@item.FatherMobileNo</td>
                                 <td>@item.EmailID</td>
                                 <td>@item.PursingStatus</td>
                                 <td>@item.StudentCollegeName</td>
@@ -315,6 +322,15 @@
                                 <td class="text-end pe-2">@item.TotalCredit</td>
                                 <td class="text-danger fw-bold text-end pe-2" style="background-color: #fff5f5;">@item.PendingFee</td>
                                 <td class="text-center">@item.LastTransactionDate?.ToString("yyyy-MM-dd")</td>
+                              <td>
+                                    <button type="button"
+                                            class="btn btn-success btn-sm btnWhatsapp"
+                                            data-name="@item.StudentName"
+                                            data-mobile="@item.FatherMobileNo"
+                                            data-pending="@item.PendingFee">
+                                        <i class="fab fa-whatsapp"></i> WhatsApp Pending Fee
+                                    </button>
+                                </td>
                             </tr>
                         }
                     </tbody>
@@ -332,7 +348,84 @@
 
 @section Scripts {
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script>
+        $(document).on("click", ".btnWhatsapp", function () {
 
+            var btn = $(this);
+
+            var name = btn.data("name");
+            var mobile = "91" + btn.data("mobile");
+            var pendingFee = btn.data("pending");
+
+            console.log("Name:", name);
+            console.log("Mobile:", mobile);
+            console.log("Pending Fee:", pendingFee);
+
+            if (!mobile) {
+                alert("Mobile number not found.");
+                return;
+            }
+
+            btn.prop("disabled", true);
+            btn.html('<i class="fas fa-spinner fa-spin"></i> Sending...');
+
+            $.ajax({
+                url: '/Reports/SendPendingFeeWhatsapp',
+                type: 'POST',
+                data: {
+                    name: name,
+                    mobile: mobile,
+                    pendingFee: pendingFee
+                },
+
+                success: function (response) {
+
+                    console.log("Server Response:", response);
+                    console.log("Webhook URL:", response.webhookUrl);
+
+                    if (response.success) {
+
+                        // alert(
+                        //     "Message Request Sent\n\n" +
+                        //     "Mobile: " + response.mobile + "\n\n" +
+                        //     "Webhook URL:\n" + response.webhookUrl
+                        // );
+
+                        btn.removeClass("btn-success")
+                            .addClass("btn-secondary")
+                            .html('<i class="fas fa-check"></i> Sent');
+                    }
+                    else {
+
+                        alert(
+                            "Failed\n\n" +
+                            (response.message || response.responseText)
+                        );
+
+                        btn.prop("disabled", false);
+                        btn.html('<i class="fab fa-whatsapp"></i> WhatsApp Pending Fee');
+                    }
+                },
+
+                error: function (xhr, status, error) {
+
+                    console.log("XHR:", xhr);
+                    console.log("Status:", status);
+                    console.log("Error:", error);
+                    console.log("Response:", xhr.responseText);
+
+                    alert(
+                        "AJAX Error\n\n" +
+                        "Status: " + status +
+                        "\nError: " + error
+                    );
+
+                    btn.prop("disabled", false);
+                    btn.html('<i class="fab fa-whatsapp"></i> WhatsApp Pending Fee');
+                }
+            });
+        });
+    </script>
     <script>
         function exportTableToExcel() {
 
@@ -362,6 +455,10 @@
             XLSX.writeFile(wb, "PendingInstallments.xlsx");
         }
     </script>
+
+
+
+
     <script>
         const btnAll = document.getElementById("btnAll");
         const fromDate = document.getElementById("fromDate");
