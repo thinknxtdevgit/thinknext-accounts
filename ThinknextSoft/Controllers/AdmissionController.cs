@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.Data.SqlClient;
@@ -464,6 +464,7 @@ namespace ThinknextSoft.Controllers
             LoadDropdowns();
             string userRole = HttpContext.Session.GetString("UserRole") ?? "";
             var userId = HttpContext.Session.GetInt32("UserId");
+            ViewBag.RecordFound = (command == "Update");
             // ======================= FIND =======================
             if (command == "Find")
             {
@@ -475,6 +476,7 @@ namespace ThinknextSoft.Controllers
                     //model = admission;
                     model.StudentStatus = admission.StudentStatus;
                     model.TrainingMode = admission.TrainingMode;
+                    model.Status = admission.Status;
                     model.TrainingBatch = admission.TrainingBatch;
 
                     model.StudentName = admission.StudentName;
@@ -510,12 +512,14 @@ namespace ThinknextSoft.Controllers
                     ViewBag.HasReceipt = hasReceipt;
                     ViewBag.UserRole = userRole;
                     ViewBag.Message = "Student record found successfully.";
+                    ViewBag.RecordFound = true;
                 }
                 else
                 {
                     ViewBag.Message = "No record found for this ID.";
                     ViewBag.DebitAmount = 0;
                     ViewBag.InstallmentsList = new List<InstallmentViewModel>();
+                    ViewBag.RecordFound = false;
                 }
 
                 return View(model);
@@ -610,6 +614,15 @@ namespace ThinknextSoft.Controllers
                 }
 
                 // Save all fields
+                if (model.TrainingMode == "NA")
+                {
+                    model.Status = "NA";
+                    admission2.TrainingMode = null;
+                }
+                else
+                {
+                    admission2.TrainingMode = model.TrainingMode ?? "";
+                }
                 admission2.Session = model.Session ?? "";
                 admission2.CollegeName = model.CollegeName ?? "";
                 admission2.CorrespondanceAddress = model.CorrespondanceAddress ?? "";
@@ -628,7 +641,7 @@ namespace ThinknextSoft.Controllers
                 admission2.Semester = model.Semester ?? "";
                 admission2.MotherMobileNo = model.MotherMobileNo ?? "";
                 admission2.StudentStatus = model.StudentStatus ?? "";
-                admission2.TrainingMode = model.TrainingMode ?? "";
+                admission2.Status = model.Status;
 
                 // IMAGE SAVE
                 if (!string.IsNullOrEmpty(Request.Form["CapturedImage"]))
@@ -911,6 +924,7 @@ namespace ThinknextSoft.Controllers
 
         public IActionResult AdmissionForm()
         {
+            ViewBag.RecordFound = false;
             ViewBag.UserRole = HttpContext.Session.GetString("UserRole") ?? "";
             // Get distinct companies
             var companies = _context.MasterCoursesnew

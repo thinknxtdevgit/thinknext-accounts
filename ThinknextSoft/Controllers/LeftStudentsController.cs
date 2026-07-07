@@ -151,7 +151,7 @@ namespace ThinknextSoft.Controllers
                     string query = @"
                 UPDATE Admissions
                 SET
-                    StudentsStatus = @LeftStatus,
+                    Status = @LeftStatus,
                     LeftReason = @LeftReason,
                     LeftDate = GETDATE()
                 WHERE IDNo = @IDNo";
@@ -206,9 +206,9 @@ SELECT
     l.Debit,
     l.Credit,
     l.DateEntry,
-    l.LeftStatus,
-    l.LeftReason,
-    l.LeftDate,
+    a.Status,
+    a.LeftReason,
+    a.LeftDate,
 
     a.StudentMobileNo,
     a.EmailID,
@@ -224,7 +224,7 @@ WHERE 1=1";
 
                     if (!string.IsNullOrEmpty(status) && (fromDate.HasValue || toDate.HasValue))
                     {
-                        query += " AND a.StudentsStatus=@Status";
+                        query += " AND a.Status=@Status";
                         if (fromDate.HasValue)
                         {
                             query += " AND CAST(a.LeftDate AS DATE) >= @FromDate";
@@ -236,7 +236,7 @@ WHERE 1=1";
                     }
                     else if (!string.IsNullOrEmpty(status))
                     {
-                        query += " AND a.StudentsStatus=@Status";
+                        query += " AND a.Status=@Status";
                     }
                     else if (fromDate.HasValue || toDate.HasValue)
                     {

@@ -84,7 +84,7 @@ using System.ComponentModel.DataAnnotations.Schema;
         [NotMapped]
         public Decimal? Debit { get; set; }
 
-     
+      public string? Status { get; set; }
         [NotMapped] 
         public IFormFile? ImageFile { get; set; }
         public bool? IsPresent { get; set; }

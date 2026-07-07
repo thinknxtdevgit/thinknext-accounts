@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using Org.BouncyCastle.Asn1.IsisMtt.X509;
@@ -241,6 +241,15 @@ namespace ThinknextSoft.Controllers
                 }
 
                 // ================= UPDATE ADMISSION FIELDS =================
+                if (model.TrainingMode == "NA")
+                {
+                    model.Status = "NA";
+                    admission.TrainingMode = null;
+                }
+                else
+                {
+                    admission.TrainingMode = model.TrainingMode ?? "";
+                }
                 admission.Session = model.Session ?? "";
                 admission.CollegeName = model.CollegeName ?? "";
                 admission.Course = model.Course ?? "";
@@ -251,8 +260,8 @@ namespace ThinknextSoft.Controllers
                 admission.Gender = model.Gender ?? "";
                 admission.CorrespondanceAddress = model.CorrespondanceAddress ?? "";
                 admission.TrainingBatch = model.TrainingBatch ?? "";
-                admission.TrainingMode = model.TrainingMode ?? "";
                 admission.StudentStatus = model.StudentStatus ?? "";
+                admission.Status = model.Status;
                 admission.AdmissionDate = model.AdmissionDate;
 
                 admission.UserID = userId?.ToString() ?? "";

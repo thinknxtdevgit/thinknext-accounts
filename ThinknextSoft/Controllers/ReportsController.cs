@@ -100,9 +100,9 @@ WHERE
     @showAll = 'true'
     OR
     (
-        (@fromDate IS NULL OR L.DateEntry >= @fromDate)
+        (@fromDate IS NULL OR A.DateEntry >= @fromDate)
         AND
-        (@toDate IS NULL OR L.DateEntry < DATEADD(DAY,1,@toDate))
+        (@toDate IS NULL OR A.DateEntry < DATEADD(DAY,1,@toDate))
     )
 )AND
 (
@@ -110,33 +110,33 @@ WHERE
         @filterType = 'includeLeft'
         AND
         (
-            (@fromDate IS NULL OR L.DateEntry >= @fromDate)
+            (@fromDate IS NULL OR A.DateEntry >= @fromDate)
             AND
-            (@toDate IS NULL OR L.DateEntry < DATEADD(DAY,1,@toDate))
+            (@toDate IS NULL OR A.DateEntry < DATEADD(DAY,1,@toDate))
         )
     )
 
     OR
     (
         @filterType = 'onlyLeft'
-        AND L.LeftStatus = 'Left'
+        AND A.Status = 'Left'
         AND
         (
-            (@fromDate IS NULL OR L.LeftDate >= @fromDate)
+            (@fromDate IS NULL OR A.LeftDate >= @fromDate)
             AND
-            (@toDate IS NULL OR L.LeftDate < DATEADD(DAY,1,@toDate))
+            (@toDate IS NULL OR A.LeftDate < DATEADD(DAY,1,@toDate))
         )
     )
 
     OR
     (
         @filterType = 'noLeft'
-        AND (L.LeftStatus IS NULL OR L.LeftStatus <> 'Left')
+        AND (A.Status IS NULL OR A.Status <> 'Left')
         AND
         (
-            (@fromDate IS NULL OR L.DateEntry >= @fromDate)
+            (@fromDate IS NULL OR A.DateEntry >= @fromDate)
             AND
-            (@toDate IS NULL OR L.DateEntry < DATEADD(DAY,1,@toDate))
+            (@toDate IS NULL OR A.DateEntry < DATEADD(DAY,1,@toDate))
         )
     )
 )

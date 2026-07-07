@@ -45,7 +45,8 @@ namespace ThinknextSoft.Controllers
                     x.IDNo,
                     x.Course,
                     x.TrainingMode,
-                    x.TrainingBatch
+                    x.TrainingBatch,
+                    x.BatchTiming
                 })
                 .ToListAsync();
 
@@ -138,6 +139,7 @@ namespace ThinknextSoft.Controllers
                     x.TrainingMode,
                     x.GroupName,
                     x.TrainingBatch,
+                    x.BatchTiming,
                     PursingStatus = match?.PursingStatus ?? "N/A"
                 };
             }).ToList();

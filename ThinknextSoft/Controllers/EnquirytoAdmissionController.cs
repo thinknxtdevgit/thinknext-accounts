@@ -564,35 +564,64 @@ namespace ThinknextSoft.Controllers
 
 
         [HttpGet]
-        public IActionResult ListAdmission(DateTime? fromDate, DateTime? toDate)
+        public IActionResult ListAdmission(DateTime? fromDate, DateTime? toDate, string? trainingStatus)
         {
-            if (!fromDate.HasValue)
+            // Initial load behavior: default to today when no filters at all are selected
+            if (!fromDate.HasValue && !toDate.HasValue && string.IsNullOrEmpty(trainingStatus))
+            {
                 fromDate = DateTime.Today;
-
-            if (!toDate.HasValue)
                 toDate = DateTime.Today;
+            }
 
-            ViewBag.FromDate = fromDate.Value.ToString("yyyy-MM-dd");
-            ViewBag.ToDate = toDate.Value.ToString("yyyy-MM-dd");
+            ViewBag.FromDate = fromDate?.ToString("yyyy-MM-dd") ?? "";
+            ViewBag.ToDate = toDate?.ToString("yyyy-MM-dd") ?? "";
+            ViewBag.SelectedTrainingStatus = trainingStatus ?? "All";
 
-            // STEP 1: Get Admission IDs by Registration Date
-            var admissionIds = _context.Admissions
-                .Where(a => a.RigistationDate.HasValue
-                    && a.RigistationDate.Value.Date >= fromDate.Value.Date
-                    && a.RigistationDate.Value.Date <= toDate.Value.Date)
+            var admissionsQuery = _context.Admissions.AsQueryable();
+
+            if (fromDate.HasValue)
+            {
+                var from = fromDate.Value.Date;
+                admissionsQuery = admissionsQuery.Where(a => a.RigistationDate.HasValue && a.RigistationDate.Value.Date >= from);
+            }
+
+            if (toDate.HasValue)
+            {
+                var to = toDate.Value.Date;
+                admissionsQuery = admissionsQuery.Where(a => a.RigistationDate.HasValue && a.RigistationDate.Value.Date <= to);
+            }
+
+            if (!string.IsNullOrEmpty(trainingStatus) && trainingStatus != "All")
+            {
+                if (trainingStatus == "Online")
+                {
+                    admissionsQuery = admissionsQuery.Where(a => a.TrainingMode == "Online");
+                }
+                else if (trainingStatus == "Offline")
+                {
+                    admissionsQuery = admissionsQuery.Where(a => a.TrainingMode == "Offline");
+                }
+                else if (trainingStatus == "NA")
+                {
+                    admissionsQuery = admissionsQuery.Where(a => a.TrainingMode == "NA" || a.Status == "NA");
+                }
+            }
+
+            // STEP 1: Get Admission IDs
+            var admissionIds = admissionsQuery
                 .Select(a => a.IDNo)
                 .Distinct()
                 .ToList();
 
             // STEP 2: Get only those IDs which have CREDIT in Ledger
             var creditIds = _context.Ledger
-     .Where(l => l.IDNo.HasValue
-         && admissionIds.Contains((long)l.IDNo.Value)   // ✅ FIX HERE
-         && l.TransactionType == "Credit"
-         && l.Credit > 0)
-     .Select(l => (long)l.IDNo.Value)
-     .Distinct()
-     .ToList();
+                .Where(l => l.IDNo.HasValue
+                    && admissionIds.Contains((long)l.IDNo.Value)
+                    && l.TransactionType == "Credit"
+                    && l.Credit > 0)
+                .Select(l => (long)l.IDNo.Value)
+                .Distinct()
+                .ToList();
 
             // STEP 3: Final Admissions filter (ONLY credit students)
             var data = _context.Admissions
@@ -1003,6 +1032,15 @@ namespace ThinknextSoft.Controllers
                 }
 
                 // Save all admission fields
+                if (model.TrainingMode == "NA")
+                {
+                    model.Status = "NA";
+                    admission2.TrainingMode = null;
+                }
+                else
+                {
+                    admission2.TrainingMode = model.TrainingMode ?? "";
+                }
                 admission2.EnquiryNo = model.EnquiryNo;
                 admission2.Session = model.Session ?? "";
                 admission2.CollegeName = model.CollegeName ?? "";
@@ -1026,7 +1064,7 @@ namespace ThinknextSoft.Controllers
                 admission2.Semester = model.Semester ?? "";
                 admission2.MotherMobileNo = model.MotherMobileNo ?? "";
                 admission2.StudentStatus = model.StudentStatus ?? "";
-                admission2.TrainingMode = model.TrainingMode ?? "";
+                admission2.Status = model.Status;
 
                 // ======================= IMAGE HANDLE (SAVE LINK ONLY, NO BASE64) =======================
 
